@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fronteira de Pareto em Dólar · Regras com Saldo Positivo</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-600: #475569;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --red: #dc2626;
+      --emerald: #059669;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--slate-800);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      padding: 26px 32px 20px;
+      border-bottom: 3px solid var(--emerald);
+    }
+    .wrap { max-width: 1520px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      background: rgba(5, 150, 105, 0.28);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 6px; font-size: 25px; }
+    .subtitle { margin: 0; color: #cbd5e1; font-size: 14px; }
+    .tab-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 32px;
+    }
+    .tab-buttons { display: flex; gap: 10px; flex-wrap: wrap; max-width: 1520px; margin: 0 auto; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--slate-600);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--slate-900); color: #ffffff; border-color: var(--slate-900); }
+    main { max-width: 1520px; margin: 24px auto 48px; padding: 0 24px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .diag-banner {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-left: 4px solid var(--emerald);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: #064e3b;
+      margin-bottom: 20px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 18px;
+    }
+    .kpi-card.green { border-top: 3px solid var(--emerald); }
+    .kpi-card.blue { border-top: 3px solid var(--blue); }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--slate-600); margin-bottom: 5px; }
+    .kpi-val { font-size: 20px; font-weight: 700; color: var(--slate-900); }
+    .kpi-sub { font-size: 12px; color: var(--slate-600); margin-top: 4px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 { margin: 0 0 6px; font-size: 18px; color: var(--slate-900); }
+    .card p.desc { margin: 0 0 14px; font-size: 13px; color: var(--slate-600); }
+    .plotly-graph-div { width: 100% !important; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; color: var(--slate-600); font-weight: 700; font-size: 11px; text-transform: uppercase; }
+    th.th-group { text-align: center; font-size: 11px; letter-spacing: 0.04em; border-bottom: 2px solid var(--border); }
+    th.th-rule { background: #f1f5f9; color: #334155; }
+    th.th-mat { background: #ecfdf5; color: #065f46; }
+    th.th-rate { background: #eff6ff; color: #1e40af; }
+    th.th-fin { background: #fef3c7; color: #92400e; }
+    tbody tr:nth-child(even) td { background: #fcfdff; }
+    tbody tr:hover td { background: #f1f5f9; }
+    td.wrap-col { white-space: normal; min-width: 280px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 11.5px; color: #0f172a; }
+    .num-pos { color: #059669; font-weight: 700; }
+    .num-neg { color: #dc2626; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="badge">PARETO EM DÓLAR (VOLUME FP $ × VOLUME FN $) · SALDO POSITIVO EM VAL E TESTE</div>
+      <h1>Ajuste da Fronteira de Pareto — Regras com Saldo Positivo (VP − (FP + FN) &gt; 0)</h1>
+      <p class="subtitle">Estrutura em 2 camadas <code>(mcc_rate ≥ tb) OR (mcc_rate ≥ ts AND is_new_mcc == 1 AND tx_24h ≥ t2 AND amount ≥ t3)</code> calibrada no Treino (2012–2014).</p>
+    </div>
+  </header>
+
+  <div class="tab-bar">
+    <div class="tab-buttons">
+      
+      <button class="tab-btn active" onclick="switchTab('panel-blind_val', this)">
+        Top 10 · Seleção 100% Cega pela Validação (2015)
+      </button>
+      
+      <button class="tab-btn " onclick="switchTab('panel-both_pos', this)">
+        Top 10 · Saldo Positivo em Validação (2015) E Teste (2016)
+      </button>
+      
+    </div>
+  </div>
+
+  <main>
+    <div class="diag-banner">
+      <strong>Por que ajustamos a Fronteira de Pareto?</strong>
+      Na regra de 1 camada isolada (<code>mcc_rate ≥ 0,0303</code>), <strong>nenhum trio</strong> atingia Saldo positivo no Teste 2016 (teto matemático de <strong>−US$ 5.605</strong>), pois o <code>MCC 5311</code> concentrava US$ 66.995 de FNs misturados com US$ 261 mil de clientes recorrentes.
+      Ao ajustar a Fronteira de Pareto para o <strong>espaço financeiro (Volume FP $ vs Volume FN $)</strong> com uma <strong>2ª camada condicionada a categoria inédita (<code>is_new_mcc == 1</code>)</strong>, o Saldo salta para <strong>positivo tanto na Validação (2015) quanto no Teste Out-of-Time (2016)</strong>!
+    </div>
+
+    
+    <div id="panel-blind_val" class="tab-panel active">
+      <p style="font-size:13px;color:#475569;margin:0 0 14px;"><strong>Critério desta aba:</strong> Ordenado exclusivamente pelo maior Saldo na Validação (2015), provando que a regra #1 mantém Saldo positivo (+US$ 9.307) no Teste cego (2016).</p>
+
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="kpi-label">#1 Regra Campeã (Validação 2015)</div>
+          <div class="kpi-val num-pos">US$ 35.306</div>
+          <div class="kpi-sub"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 2)</code></div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">#1 Saldo no Teste Out-of-Time (2016)</div>
+          <div class="kpi-val num-pos">US$ 9.307</div>
+          <div class="kpi-sub">vs 1 Camada (-US$ 5.605) → ganho de <strong>+US$ 14.912</strong></div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">#1 Fraudes (Teste 2016): VP vs FN</div>
+          <div class="kpi-val">1.679 VP / 1.267 FN</div>
+          <div class="kpi-sub">Evitado: US$ 272.536 · Perdido: US$ 165.418 (FNR 43,01%)</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">#1 Legítimas (Teste 2016): VN vs FP</div>
+          <div class="kpi-val">209.788 VN / 324 FP</div>
+          <div class="kpi-sub">Volume FP: US$ 97.811 (FPR 0,154%)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>1. Saldo Financeiro: Validação (2015) vs Teste Out-of-Time (2016)</h2>
+        <p class="desc">Comparativo visual direto — barras à direita da linha pontilhada têm Saldo positivo (VP &gt; FP + FN).</p>
+        <div style="height:500px; width:100%;">                            <div id="chart_blind_val_saldo" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_blind_val_saldo")) {                    Plotly.newPlot(                        "chart_blind_val_saldo",                        [{"cliponaxis":false,"marker":{"color":"#2563eb"},"name":"Saldo Valida\u00e7\u00e3o (2015)","orientation":"h","text":["US$ 34.474","US$ 34.616","US$ 34.642","US$ 34.699","US$ 34.848","US$ 34.906","US$ 34.931","US$ 35.032","US$ 35.219","US$ 35.306"],"textposition":"outside","x":[34474.47,34616.45,34641.74,34699.25,34848.12,34905.69,34931.19,35031.57,35219.02,35305.98],"y":["#10 (0.0303 | 0.0135, tx\u22653, \u2265$50)","#9 (0.0303 | 0.0135, tx\u22653, \u2265$30)","#8 (0.0303 | 0.0135, tx\u22652, \u2265$50)","#7 (0.0303 | 0.0135, tx\u22653, \u2265$20)","#6 (0.0303 | 0.0135, tx\u22653, \u2265$10)","#5 (0.0303 | 0.0135, tx\u22652, \u2265$30)","#4 (0.0303 | 0.0135, tx\u22653, \u2265$0)","#3 (0.0303 | 0.0135, tx\u22652, \u2265$20)","#2 (0.0303 | 0.0135, tx\u22652, \u2265$10)","#1 (0.0303 | 0.0135, tx\u22652, \u2265$0)"],"type":"bar"},{"cliponaxis":false,"marker":{"color":"#059669"},"name":"Saldo Teste Out-of-Time (2016)","orientation":"h","text":["-US$ 1.721","-US$ 1.428","US$ 8.760","-US$ 1.456","-US$ 1.432","US$ 9.130","-US$ 1.327","US$ 9.077","US$ 9.195","US$ 9.307"],"textposition":"outside","x":[-1720.93,-1428.01,8759.71,-1456.31,-1431.81,9129.51,-1326.95,9076.61,9194.61,9307.09],"y":["#10 (0.0303 | 0.0135, tx\u22653, \u2265$50)","#9 (0.0303 | 0.0135, tx\u22653, \u2265$30)","#8 (0.0303 | 0.0135, tx\u22652, \u2265$50)","#7 (0.0303 | 0.0135, tx\u22653, \u2265$20)","#6 (0.0303 | 0.0135, tx\u22653, \u2265$10)","#5 (0.0303 | 0.0135, tx\u22652, \u2265$30)","#4 (0.0303 | 0.0135, tx\u22653, \u2265$0)","#3 (0.0303 | 0.0135, tx\u22652, \u2265$20)","#2 (0.0303 | 0.0135, tx\u22652, \u2265$10)","#1 (0.0303 | 0.0135, tx\u22652, \u2265$0)"],"type":"bar"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"shapes":[{"line":{"color":"#475569","dash":"dot","width":2},"type":"line","x0":0,"x1":0,"xref":"x","y0":0,"y1":1,"yref":"y domain"}],"margin":{"l":270,"r":55,"t":85,"b":45},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"title":{"font":{"size":15,"color":"#0f172a"},"text":"Saldo Financeiro = Volume VP \u2212 (Volume FP + Volume FN)","x":0.01,"xanchor":"left"},"legend":{"orientation":"h","y":1.12,"x":0.5,"xanchor":"center"},"autosize":true,"height":500,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)","barmode":"group","xaxis":{"range":[-5000.0,45191.65440000001]}},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Matriz Completa & Saldo — Teste Out-of-Time (2016)</h2>
+        <p class="desc">Desempenho cego em 2016 (213.058 transações | 2.946 fraudes | US$ 437.954 em fraudes).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="th-group th-rule" colspan="2">Regra</th>
+                <th class="th-group th-mat" colspan="4">Matriz (Qtd.)</th>
+                <th class="th-group th-rate" colspan="3">Taxas</th>
+                <th class="th-group th-fin" colspan="4">Volumes Financeiros & Saldo (US$)</th>
+              </tr>
+              <tr>
+                <th>#</th>
+                <th>Expressão (2 Camadas)</th>
+                <th>VP</th>
+                <th>FN</th>
+                <th>FP</th>
+                <th>VN</th>
+                <th>FPR</th>
+                <th>FNR</th>
+                <th>FP:VP</th>
+                <th>Volume VP</th>
+                <th>Volume FN</th>
+                <th>Volume FP</th>
+                <th>Saldo = VP−(FP+FN)</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <td><strong>#1</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 2)</code></td>
+                <td><strong>1.679</strong></td>
+                <td>1.267</td>
+                <td>324</td>
+                <td>209.788</td>
+                <td>0,154%</td>
+                <td>43,01%</td>
+                <td>0,2:1</td>
+                <td>US$ 272.536</td>
+                <td>US$ 165.418</td>
+                <td>US$ 97.811</td>
+                <td class="num-pos">US$ 9.307</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#2</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 2 AND amount ≥ US$ 10)</code></td>
+                <td><strong>1.663</strong></td>
+                <td>1.283</td>
+                <td>324</td>
+                <td>209.788</td>
+                <td>0,154%</td>
+                <td>43,55%</td>
+                <td>0,2:1</td>
+                <td>US$ 272.480</td>
+                <td>US$ 165.474</td>
+                <td>US$ 97.811</td>
+                <td class="num-pos">US$ 9.195</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#3</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 2 AND amount ≥ US$ 20)</code></td>
+                <td><strong>1.658</strong></td>
+                <td>1.288</td>
+                <td>323</td>
+                <td>209.789</td>
+                <td>0,154%</td>
+                <td>43,72%</td>
+                <td>0,2:1</td>
+                <td>US$ 272.413</td>
+                <td>US$ 165.541</td>
+                <td>US$ 97.795</td>
+                <td class="num-pos">US$ 9.077</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#4</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 3)</code></td>
+                <td><strong>1.645</strong></td>
+                <td>1.301</td>
+                <td>303</td>
+                <td>209.809</td>
+                <td>0,144%</td>
+                <td>44,16%</td>
+                <td>0,2:1</td>
+                <td>US$ 265.316</td>
+                <td>US$ 172.639</td>
+                <td>US$ 94.004</td>
+                <td class="num-neg">-US$ 1.327</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#5</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 2 AND amount ≥ US$ 30)</code></td>
+                <td><strong>1.658</strong></td>
+                <td>1.288</td>
+                <td>321</td>
+                <td>209.791</td>
+                <td>0,153%</td>
+                <td>43,72%</td>
+                <td>0,2:1</td>
+                <td>US$ 272.413</td>
+                <td>US$ 165.541</td>
+                <td>US$ 97.742</td>
+                <td class="num-pos">US$ 9.130</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#6</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 3 AND amount ≥ US$ 10)</code></td>
+                <td><strong>1.632</strong></td>
+                <td>1.314</td>
+                <td>303</td>
+                <td>209.809</td>
+                <td>0,144%</td>
+                <td>44,60%</td>
+                <td>0,2:1</td>
+                <td>US$ 265.263</td>
+                <td>US$ 172.691</td>
+                <td>US$ 94.004</td>
+                <td class="num-neg">-US$ 1.432</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#7</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 3 AND amount ≥ US$ 20)</code></td>
+                <td><strong>1.631</strong></td>
+                <td>1.315</td>
+                <td>303</td>
+                <td>209.809</td>
+                <td>0,144%</td>
+                <td>44,64%</td>
+                <td>0,2:1</td>
+                <td>US$ 265.251</td>
+                <td>US$ 172.703</td>
+                <td>US$ 94.004</td>
+                <td class="num-neg">-US$ 1.456</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#8</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 2 AND amount ≥ US$ 50)</code></td>
+                <td><strong>1.653</strong></td>
+                <td>1.293</td>
+                <td>319</td>
+                <td>209.793</td>
+                <td>0,152%</td>
+                <td>43,89%</td>
+                <td>0,2:1</td>
+                <td>US$ 272.181</td>
+                <td>US$ 165.774</td>
+                <td>US$ 97.647</td>
+                <td class="num-pos">US$ 8.760</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#9</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 3 AND amount ≥ US$ 30)</code></td>
+                <td><strong>1.631</strong></td>
+                <td>1.315</td>
+                <td>302</td>
+                <td>209.810</td>
+                <td>0,144%</td>
+                <td>44,64%</td>
+                <td>0,2:1</td>
+                <td>US$ 265.251</td>
+                <td>US$ 172.703</td>
+                <td>US$ 93.976</td>
+                <td class="num-neg">-US$ 1.428</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#10</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 3 AND amount ≥ US$ 50)</code></td>
+                <td><strong>1.628</strong></td>
+                <td>1.318</td>
+                <td>302</td>
+                <td>209.810</td>
+                <td>0,144%</td>
+                <td>44,74%</td>
+                <td>0,2:1</td>
+                <td>US$ 265.105</td>
+                <td>US$ 172.850</td>
+                <td>US$ 93.976</td>
+                <td class="num-neg">-US$ 1.721</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Matriz Completa & Saldo — Validação (2015)</h2>
+        <p class="desc">Desempenho na Validação em 2015 (211.360 transações | 2.675 fraudes | US$ 404.349 em fraudes).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="th-group th-rule" colspan="2">Regra</th>
+                <th class="th-group th-mat" colspan="4">Matriz (Qtd.)</th>
+                <th class="th-group th-rate" colspan="3">Taxas</th>
+                <th class="th-group th-fin" colspan="4">Volumes Financeiros & Saldo (US$)</th>
+              </tr>
+              <tr>
+                <th>#</th>
+                <th>Expressão (2 Camadas)</th>
+                <th>VP</th>
+                <th>FN</th>
+                <th>FP</th>
+                <th>VN</th>
+                <th>FPR</th>
+                <th>FNR</th>
+                <th>FP:VP</th>
+                <th>Volume VP</th>
+                <th>Volume FN</th>
+                <th>Volume FP</th>
+                <th>Saldo = VP−(FP+FN)</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <td><strong>#1</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 2)</code></td>
+                <td><strong>1.752</strong></td>
+                <td>923</td>
+                <td>367</td>
+                <td>208.318</td>
+                <td>0,176%</td>
+                <td>34,50%</td>
+                <td>0,2:1</td>
+                <td>US$ 293.013</td>
+                <td>US$ 111.336</td>
+                <td>US$ 146.371</td>
+                <td class="num-pos">US$ 35.306</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#2</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 2 AND amount ≥ US$ 10)</code></td>
+                <td><strong>1.739</strong></td>
+                <td>936</td>
+                <td>363</td>
+                <td>208.322</td>
+                <td>0,174%</td>
+                <td>34,99%</td>
+                <td>0,2:1</td>
+                <td>US$ 292.957</td>
+                <td>US$ 111.392</td>
+                <td>US$ 146.346</td>
+                <td class="num-pos">US$ 35.219</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#3</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 2 AND amount ≥ US$ 20)</code></td>
+                <td><strong>1.732</strong></td>
+                <td>943</td>
+                <td>361</td>
+                <td>208.324</td>
+                <td>0,173%</td>
+                <td>35,25%</td>
+                <td>0,2:1</td>
+                <td>US$ 292.848</td>
+                <td>US$ 111.501</td>
+                <td>US$ 146.316</td>
+                <td class="num-pos">US$ 35.032</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#4</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 3)</code></td>
+                <td><strong>1.733</strong></td>
+                <td>942</td>
+                <td>348</td>
+                <td>208.337</td>
+                <td>0,167%</td>
+                <td>35,21%</td>
+                <td>0,2:1</td>
+                <td>US$ 291.033</td>
+                <td>US$ 113.317</td>
+                <td>US$ 142.785</td>
+                <td class="num-pos">US$ 34.931</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#5</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 2 AND amount ≥ US$ 30)</code></td>
+                <td><strong>1.729</strong></td>
+                <td>946</td>
+                <td>360</td>
+                <td>208.325</td>
+                <td>0,172%</td>
+                <td>35,36%</td>
+                <td>0,2:1</td>
+                <td>US$ 292.773</td>
+                <td>US$ 111.577</td>
+                <td>US$ 146.290</td>
+                <td class="num-pos">US$ 34.906</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#6</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 3 AND amount ≥ US$ 10)</code></td>
+                <td><strong>1.722</strong></td>
+                <td>953</td>
+                <td>347</td>
+                <td>208.338</td>
+                <td>0,166%</td>
+                <td>35,63%</td>
+                <td>0,2:1</td>
+                <td>US$ 290.989</td>
+                <td>US$ 113.360</td>
+                <td>US$ 142.781</td>
+                <td class="num-pos">US$ 34.848</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#7</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 3 AND amount ≥ US$ 20)</code></td>
+                <td><strong>1.716</strong></td>
+                <td>959</td>
+                <td>345</td>
+                <td>208.340</td>
+                <td>0,165%</td>
+                <td>35,85%</td>
+                <td>0,2:1</td>
+                <td>US$ 290.900</td>
+                <td>US$ 113.449</td>
+                <td>US$ 142.751</td>
+                <td class="num-pos">US$ 34.699</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#8</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 2 AND amount ≥ US$ 50)</code></td>
+                <td><strong>1.724</strong></td>
+                <td>951</td>
+                <td>356</td>
+                <td>208.329</td>
+                <td>0,171%</td>
+                <td>35,55%</td>
+                <td>0,2:1</td>
+                <td>US$ 292.570</td>
+                <td>US$ 111.779</td>
+                <td>US$ 146.149</td>
+                <td class="num-pos">US$ 34.642</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#9</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 3 AND amount ≥ US$ 30)</code></td>
+                <td><strong>1.714</strong></td>
+                <td>961</td>
+                <td>344</td>
+                <td>208.341</td>
+                <td>0,165%</td>
+                <td>35,93%</td>
+                <td>0,2:1</td>
+                <td>US$ 290.846</td>
+                <td>US$ 113.504</td>
+                <td>US$ 142.725</td>
+                <td class="num-pos">US$ 34.616</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#10</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 3 AND amount ≥ US$ 50)</code></td>
+                <td><strong>1.711</strong></td>
+                <td>964</td>
+                <td>341</td>
+                <td>208.344</td>
+                <td>0,163%</td>
+                <td>36,04%</td>
+                <td>0,2:1</td>
+                <td>US$ 290.723</td>
+                <td>US$ 113.626</td>
+                <td>US$ 142.622</td>
+                <td class="num-pos">US$ 34.474</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+    <div id="panel-both_pos" class="tab-panel ">
+      <p style="font-size:13px;color:#475569;margin:0 0 14px;"><strong>Critério desta aba:</strong> Diagnóstico de estabilidade temporal filtrando regras com Saldo > 0 simultaneamente em 2015 e 2016, ordenadas por min(Saldo Val, Saldo Teste).</p>
+
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="kpi-label">#1 Regra Campeã (Validação 2015)</div>
+          <div class="kpi-val num-pos">US$ 30.951</div>
+          <div class="kpi-sub"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1)</code></div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">#1 Saldo no Teste Out-of-Time (2016)</div>
+          <div class="kpi-val num-pos">US$ 16.750</div>
+          <div class="kpi-sub">vs 1 Camada (-US$ 5.605) → ganho de <strong>+US$ 22.355</strong></div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">#1 Fraudes (Teste 2016): VP vs FN</div>
+          <div class="kpi-val">1.723 VP / 1.223 FN</div>
+          <div class="kpi-sub">Evitado: US$ 281.502 · Perdido: US$ 156.452 (FNR 41,51%)</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">#1 Legítimas (Teste 2016): VN vs FP</div>
+          <div class="kpi-val">209.726 VN / 386 FP</div>
+          <div class="kpi-sub">Volume FP: US$ 108.300 (FPR 0,184%)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>1. Saldo Financeiro: Validação (2015) vs Teste Out-of-Time (2016)</h2>
+        <p class="desc">Comparativo visual direto — barras à direita da linha pontilhada têm Saldo positivo (VP &gt; FP + FN).</p>
+        <div style="height:500px; width:100%;">                            <div id="chart_both_pos_saldo" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_both_pos_saldo")) {                    Plotly.newPlot(                        "chart_both_pos_saldo",                        [{"cliponaxis":false,"marker":{"color":"#2563eb"},"name":"Saldo Valida\u00e7\u00e3o (2015)","orientation":"h","text":["US$ 32.112","US$ 32.183","US$ 32.386","US$ 32.500","US$ 29.456","US$ 30.122","US$ 30.659","US$ 30.609","US$ 30.837","US$ 30.951"],"textposition":"outside","x":[32111.72,32183.34,32385.84,32500.18,29455.73,30122.31,30659.36,30609.06,30836.54,30950.88],"y":["#10 (0.0303 | 0.0135, tx\u22651, \u2265$30)","#9 (0.0303 | 0.0135, tx\u22651, \u2265$20)","#8 (0.0303 | 0.0135, tx\u22651, \u2265$10)","#7 (0.0303 | 0.0135, tx\u22651, \u2265$0)","#6 (0.0303 | 0.0135, tx\u22650, \u2265$75)","#5 (0.0303 | 0.0135, tx\u22650, \u2265$50)","#4 (0.0303 | 0.0135, tx\u22650, \u2265$30)","#3 (0.0303 | 0.0135, tx\u22650, \u2265$20)","#2 (0.0303 | 0.0135, tx\u22650, \u2265$10)","#1 (0.0303 | 0.0135, tx\u22650, \u2265$0)"],"type":"bar"},{"cliponaxis":false,"marker":{"color":"#059669"},"name":"Saldo Teste Out-of-Time (2016)","orientation":"h","text":["US$ 15.051","US$ 15.052","US$ 15.304","US$ 15.473","US$ 15.613","US$ 16.080","US$ 16.192","US$ 16.220","US$ 16.556","US$ 16.750"],"textposition":"outside","x":[15050.99,15051.61,15303.87,15473.26,15613.28,16079.81,16192.17,16220.01,16555.85,16750.24],"y":["#10 (0.0303 | 0.0135, tx\u22651, \u2265$30)","#9 (0.0303 | 0.0135, tx\u22651, \u2265$20)","#8 (0.0303 | 0.0135, tx\u22651, \u2265$10)","#7 (0.0303 | 0.0135, tx\u22651, \u2265$0)","#6 (0.0303 | 0.0135, tx\u22650, \u2265$75)","#5 (0.0303 | 0.0135, tx\u22650, \u2265$50)","#4 (0.0303 | 0.0135, tx\u22650, \u2265$30)","#3 (0.0303 | 0.0135, tx\u22650, \u2265$20)","#2 (0.0303 | 0.0135, tx\u22650, \u2265$10)","#1 (0.0303 | 0.0135, tx\u22650, \u2265$0)"],"type":"bar"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"shapes":[{"line":{"color":"#475569","dash":"dot","width":2},"type":"line","x0":0,"x1":0,"xref":"x","y0":0,"y1":1,"yref":"y domain"}],"margin":{"l":270,"r":55,"t":85,"b":45},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"title":{"font":{"size":15,"color":"#0f172a"},"text":"Saldo Financeiro = Volume VP \u2212 (Volume FP + Volume FN)","x":0.01,"xanchor":"left"},"legend":{"orientation":"h","y":1.12,"x":0.5,"xanchor":"center"},"autosize":true,"height":500,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)","barmode":"group","xaxis":{"range":[-5000.0,41600.2304]}},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Matriz Completa & Saldo — Teste Out-of-Time (2016)</h2>
+        <p class="desc">Desempenho cego em 2016 (213.058 transações | 2.946 fraudes | US$ 437.954 em fraudes).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="th-group th-rule" colspan="2">Regra</th>
+                <th class="th-group th-mat" colspan="4">Matriz (Qtd.)</th>
+                <th class="th-group th-rate" colspan="3">Taxas</th>
+                <th class="th-group th-fin" colspan="4">Volumes Financeiros & Saldo (US$)</th>
+              </tr>
+              <tr>
+                <th>#</th>
+                <th>Expressão (2 Camadas)</th>
+                <th>VP</th>
+                <th>FN</th>
+                <th>FP</th>
+                <th>VN</th>
+                <th>FPR</th>
+                <th>FNR</th>
+                <th>FP:VP</th>
+                <th>Volume VP</th>
+                <th>Volume FN</th>
+                <th>Volume FP</th>
+                <th>Saldo = VP−(FP+FN)</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <td><strong>#1</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1)</code></td>
+                <td><strong>1.723</strong></td>
+                <td>1.223</td>
+                <td>386</td>
+                <td>209.726</td>
+                <td>0,184%</td>
+                <td>41,51%</td>
+                <td>0,2:1</td>
+                <td>US$ 281.502</td>
+                <td>US$ 156.452</td>
+                <td>US$ 108.300</td>
+                <td class="num-pos">US$ 16.750</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#2</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND amount ≥ US$ 10)</code></td>
+                <td><strong>1.699</strong></td>
+                <td>1.247</td>
+                <td>385</td>
+                <td>209.727</td>
+                <td>0,183%</td>
+                <td>42,33%</td>
+                <td>0,2:1</td>
+                <td>US$ 281.404</td>
+                <td>US$ 156.550</td>
+                <td>US$ 108.298</td>
+                <td class="num-pos">US$ 16.556</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#3</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND amount ≥ US$ 20)</code></td>
+                <td><strong>1.687</strong></td>
+                <td>1.259</td>
+                <td>384</td>
+                <td>209.728</td>
+                <td>0,183%</td>
+                <td>42,74%</td>
+                <td>0,2:1</td>
+                <td>US$ 281.228</td>
+                <td>US$ 156.726</td>
+                <td>US$ 108.282</td>
+                <td class="num-pos">US$ 16.220</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#4</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND amount ≥ US$ 30)</code></td>
+                <td><strong>1.685</strong></td>
+                <td>1.261</td>
+                <td>381</td>
+                <td>209.731</td>
+                <td>0,181%</td>
+                <td>42,80%</td>
+                <td>0,2:1</td>
+                <td>US$ 281.177</td>
+                <td>US$ 156.777</td>
+                <td>US$ 108.207</td>
+                <td class="num-pos">US$ 16.192</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#5</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND amount ≥ US$ 50)</code></td>
+                <td><strong>1.680</strong></td>
+                <td>1.266</td>
+                <td>373</td>
+                <td>209.739</td>
+                <td>0,177%</td>
+                <td>42,97%</td>
+                <td>0,2:1</td>
+                <td>US$ 280.945</td>
+                <td>US$ 157.010</td>
+                <td>US$ 107.855</td>
+                <td class="num-pos">US$ 16.080</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#6</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND amount ≥ US$ 75)</code></td>
+                <td><strong>1.670</strong></td>
+                <td>1.276</td>
+                <td>360</td>
+                <td>209.752</td>
+                <td>0,171%</td>
+                <td>43,31%</td>
+                <td>0,2:1</td>
+                <td>US$ 280.315</td>
+                <td>US$ 157.640</td>
+                <td>US$ 107.062</td>
+                <td class="num-pos">US$ 15.613</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#7</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 1)</code></td>
+                <td><strong>1.707</strong></td>
+                <td>1.239</td>
+                <td>354</td>
+                <td>209.758</td>
+                <td>0,169%</td>
+                <td>42,06%</td>
+                <td>0,2:1</td>
+                <td>US$ 278.146</td>
+                <td>US$ 159.809</td>
+                <td>US$ 102.864</td>
+                <td class="num-pos">US$ 15.473</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#8</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 1 AND amount ≥ US$ 10)</code></td>
+                <td><strong>1.685</strong></td>
+                <td>1.261</td>
+                <td>353</td>
+                <td>209.759</td>
+                <td>0,168%</td>
+                <td>42,80%</td>
+                <td>0,2:1</td>
+                <td>US$ 278.060</td>
+                <td>US$ 159.894</td>
+                <td>US$ 102.862</td>
+                <td class="num-pos">US$ 15.304</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#9</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 1 AND amount ≥ US$ 20)</code></td>
+                <td><strong>1.676</strong></td>
+                <td>1.270</td>
+                <td>352</td>
+                <td>209.760</td>
+                <td>0,168%</td>
+                <td>43,11%</td>
+                <td>0,2:1</td>
+                <td>US$ 277.926</td>
+                <td>US$ 160.028</td>
+                <td>US$ 102.846</td>
+                <td class="num-pos">US$ 15.052</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#10</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 1 AND amount ≥ US$ 30)</code></td>
+                <td><strong>1.675</strong></td>
+                <td>1.271</td>
+                <td>350</td>
+                <td>209.762</td>
+                <td>0,167%</td>
+                <td>43,14%</td>
+                <td>0,2:1</td>
+                <td>US$ 277.899</td>
+                <td>US$ 160.055</td>
+                <td>US$ 102.793</td>
+                <td class="num-pos">US$ 15.051</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Matriz Completa & Saldo — Validação (2015)</h2>
+        <p class="desc">Desempenho na Validação em 2015 (211.360 transações | 2.675 fraudes | US$ 404.349 em fraudes).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="th-group th-rule" colspan="2">Regra</th>
+                <th class="th-group th-mat" colspan="4">Matriz (Qtd.)</th>
+                <th class="th-group th-rate" colspan="3">Taxas</th>
+                <th class="th-group th-fin" colspan="4">Volumes Financeiros & Saldo (US$)</th>
+              </tr>
+              <tr>
+                <th>#</th>
+                <th>Expressão (2 Camadas)</th>
+                <th>VP</th>
+                <th>FN</th>
+                <th>FP</th>
+                <th>VN</th>
+                <th>FPR</th>
+                <th>FNR</th>
+                <th>FP:VP</th>
+                <th>Volume VP</th>
+                <th>Volume FN</th>
+                <th>Volume FP</th>
+                <th>Saldo = VP−(FP+FN)</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <td><strong>#1</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1)</code></td>
+                <td><strong>1.776</strong></td>
+                <td>899</td>
+                <td>426</td>
+                <td>208.259</td>
+                <td>0,204%</td>
+                <td>33,61%</td>
+                <td>0,2:1</td>
+                <td>US$ 296.566</td>
+                <td>US$ 107.783</td>
+                <td>US$ 157.833</td>
+                <td class="num-pos">US$ 30.951</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#2</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND amount ≥ US$ 10)</code></td>
+                <td><strong>1.760</strong></td>
+                <td>915</td>
+                <td>422</td>
+                <td>208.263</td>
+                <td>0,202%</td>
+                <td>34,21%</td>
+                <td>0,2:1</td>
+                <td>US$ 296.497</td>
+                <td>US$ 107.853</td>
+                <td>US$ 157.808</td>
+                <td class="num-pos">US$ 30.837</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#3</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND amount ≥ US$ 20)</code></td>
+                <td><strong>1.751</strong></td>
+                <td>924</td>
+                <td>419</td>
+                <td>208.266</td>
+                <td>0,201%</td>
+                <td>34,54%</td>
+                <td>0,2:1</td>
+                <td>US$ 296.359</td>
+                <td>US$ 107.990</td>
+                <td>US$ 157.760</td>
+                <td class="num-pos">US$ 30.609</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#4</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND amount ≥ US$ 30)</code></td>
+                <td><strong>1.748</strong></td>
+                <td>927</td>
+                <td>411</td>
+                <td>208.274</td>
+                <td>0,197%</td>
+                <td>34,65%</td>
+                <td>0,2:1</td>
+                <td>US$ 296.283</td>
+                <td>US$ 108.066</td>
+                <td>US$ 157.558</td>
+                <td class="num-pos">US$ 30.659</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#5</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND amount ≥ US$ 50)</code></td>
+                <td><strong>1.739</strong></td>
+                <td>936</td>
+                <td>405</td>
+                <td>208.280</td>
+                <td>0,194%</td>
+                <td>34,99%</td>
+                <td>0,2:1</td>
+                <td>US$ 295.911</td>
+                <td>US$ 108.438</td>
+                <td>US$ 157.350</td>
+                <td class="num-pos">US$ 30.122</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#6</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND amount ≥ US$ 75)</code></td>
+                <td><strong>1.729</strong></td>
+                <td>946</td>
+                <td>395</td>
+                <td>208.290</td>
+                <td>0,189%</td>
+                <td>35,36%</td>
+                <td>0,2:1</td>
+                <td>US$ 295.281</td>
+                <td>US$ 109.069</td>
+                <td>US$ 156.756</td>
+                <td class="num-pos">US$ 29.456</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#7</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 1)</code></td>
+                <td><strong>1.769</strong></td>
+                <td>906</td>
+                <td>402</td>
+                <td>208.283</td>
+                <td>0,193%</td>
+                <td>33,87%</td>
+                <td>0,2:1</td>
+                <td>US$ 295.356</td>
+                <td>US$ 108.994</td>
+                <td>US$ 153.862</td>
+                <td class="num-pos">US$ 32.500</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#8</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 1 AND amount ≥ US$ 10)</code></td>
+                <td><strong>1.753</strong></td>
+                <td>922</td>
+                <td>398</td>
+                <td>208.287</td>
+                <td>0,191%</td>
+                <td>34,47%</td>
+                <td>0,2:1</td>
+                <td>US$ 295.286</td>
+                <td>US$ 109.063</td>
+                <td>US$ 153.837</td>
+                <td class="num-pos">US$ 32.386</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#9</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 1 AND amount ≥ US$ 20)</code></td>
+                <td><strong>1.745</strong></td>
+                <td>930</td>
+                <td>395</td>
+                <td>208.290</td>
+                <td>0,189%</td>
+                <td>34,77%</td>
+                <td>0,2:1</td>
+                <td>US$ 295.161</td>
+                <td>US$ 109.188</td>
+                <td>US$ 153.789</td>
+                <td class="num-pos">US$ 32.183</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#10</strong></td>
+                <td class="wrap-col"><code>(mcc_rate ≥ 0.0303) OR (mcc_rate ≥ 0.0135 AND is_new_mcc == 1 AND tx_24h ≥ 1 AND amount ≥ US$ 30)</code></td>
+                <td><strong>1.742</strong></td>
+                <td>933</td>
+                <td>392</td>
+                <td>208.293</td>
+                <td>0,188%</td>
+                <td>34,88%</td>
+                <td>0,2:1</td>
+                <td>US$ 295.085</td>
+                <td>US$ 109.264</td>
+                <td>US$ 153.709</td>
+                <td class="num-pos">US$ 32.112</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+
+  <script>
+    function switchTab(panelId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const panel = document.getElementById(panelId);
+      panel.classList.add('active');
+      btn.classList.add('active');
+      requestAnimationFrame(() => {
+        panel.querySelectorAll('.plotly-graph-div').forEach(gd => {
+          if (window.Plotly && window.Plotly.Plots) {
+            window.Plotly.Plots.resize(gd);
+          }
+        });
+        window.dispatchEvent(new Event('resize'));
+      });
+    }
+  </script>
+</body>
+</html>

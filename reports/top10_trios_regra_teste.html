@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Top 10 Melhores Trios · REGRA TESTE (Saldo = VP − (FP + FN))</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-600: #475569;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --red: #dc2626;
+      --emerald: #059669;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--slate-800);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      padding: 26px 32px 20px;
+      border-bottom: 3px solid var(--blue);
+    }
+    .wrap { max-width: 1500px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.25);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 6px; font-size: 25px; }
+    .subtitle { margin: 0; color: #cbd5e1; font-size: 14px; }
+    .tab-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 32px;
+    }
+    .tab-buttons { display: flex; gap: 10px; flex-wrap: wrap; max-width: 1500px; margin: 0 auto; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--slate-600);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--slate-900); color: #ffffff; border-color: var(--slate-900); }
+    main { max-width: 1500px; margin: 24px auto 48px; padding: 0 24px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .formula-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 13px;
+      color: #1e293b;
+      margin-bottom: 20px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 18px;
+    }
+    .kpi-card.green { border-top: 3px solid var(--emerald); }
+    .kpi-card.blue { border-top: 3px solid var(--blue); }
+    .kpi-card.red { border-top: 3px solid var(--red); }
+    .kpi-card.amber { border-top: 3px solid var(--amber); }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--slate-600); margin-bottom: 5px; }
+    .kpi-val { font-size: 20px; font-weight: 700; color: var(--slate-900); }
+    .kpi-sub { font-size: 12px; color: var(--slate-600); margin-top: 4px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 { margin: 0 0 6px; font-size: 18px; color: var(--slate-900); }
+    .card p.desc { margin: 0 0 14px; font-size: 13px; color: var(--slate-600); }
+    .selector-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .selector-row label { font-weight: 700; font-size: 13px; color: var(--slate-900); }
+    .selector-row select {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      background: #ffffff;
+      color: var(--slate-900);
+    }
+    .cm-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+    }
+    .cm-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fcfdff;
+    }
+    .cm-box h3 { margin: 0 0 10px; font-size: 14px; color: var(--slate-900); }
+    .cm-grid {
+      display: grid;
+      grid-template-columns: 115px 1fr 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .cm-head {
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--slate-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cm-cell { border-radius: 10px; padding: 12px; border: 1px solid transparent; }
+    .cm-vp { background: #ecfdf5; border-color: #a7f3d0; }
+    .cm-fn { background: #fef2f2; border-color: #fecaca; }
+    .cm-fp { background: #fffbeb; border-color: #fde68a; }
+    .cm-vn { background: #eff6ff; border-color: #bfdbfe; }
+    .cm-title { font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
+    .cm-num { font-size: 19px; font-weight: 800; color: var(--slate-900); }
+    .cm-usd { font-size: 13px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+    .cm-meta { font-size: 11.5px; color: var(--slate-600); margin-top: 2px; }
+    .plotly-graph-div { width: 100% !important; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; color: var(--slate-600); font-weight: 700; font-size: 11px; text-transform: uppercase; }
+    th.th-group { text-align: center; font-size: 11px; letter-spacing: 0.04em; border-bottom: 2px solid var(--border); }
+    th.th-rule { background: #f1f5f9; color: #334155; }
+    th.th-mat { background: #ecfdf5; color: #065f46; }
+    th.th-rate { background: #eff6ff; color: #1e40af; }
+    th.th-fin { background: #fef3c7; color: #92400e; }
+    tbody tr:nth-child(even) td { background: #fcfdff; }
+    tbody tr:hover td { background: #f1f5f9; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 11.5px; color: #0f172a; }
+    .num-pos { color: #059669; font-weight: 700; }
+    .num-neg { color: #dc2626; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="badge">TOP 10 TRIOS DE 3.000 COMBINAÇÕES · REGRA TESTE (ONLINE TRANSACTION)</div>
+      <h1>Top 10 Trios — Matriz Completa (VP, VN, FP, FN) & Saldo Financeiro</h1>
+      <p class="subtitle">Regra: <code>mcc_fraud_rate_train ≥ t1 AND tx_count_24h ≥ t2 AND amount ≥ t3</code> · Varredura completa dos 3.000 trios ranqueados na Validação (2015) e testados em 2016.</p>
+    </div>
+  </header>
+
+  <div class="tab-bar">
+    <div class="tab-buttons">
+      
+      <button class="tab-btn active" onclick="switchTab('panel-all3000', this)">
+        Top 10 · Todos os 3.000 Trios (por Saldo)
+      </button>
+      
+      <button class="tab-btn " onclick="switchTab('panel-strict3d', this)">
+        Top 10 · Estritamente 3D (t1>0, t2≥1, t3>0)
+      </button>
+      
+    </div>
+  </div>
+
+  <main>
+    <div class="formula-banner">
+      <strong>Critério de Ranking & Fórmula Financeira Exata:</strong>
+      <code>Saldo Financeiro = Volume VP (US$) − (Volume FP (US$) + Volume FN (US$))</code>,
+      onde <strong>Volume VP</strong> é o total em dólares de fraudes bloqueadas, <strong>Volume FP</strong> é o total em dólares das transações legítimas bloqueadas incorretamente e <strong>Volume FN</strong> é o total em dólares das fraudes não detectadas. O Top 10 é ordenado pelo maior <strong>Saldo Financeiro na Validação (2015)</strong>.
+    </div>
+
+    
+    <div id="panel-all3000" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="kpi-label">#1 Melhor Trio (Validação 2015)</div>
+          <div class="kpi-val num-pos">US$ 21.045</div>
+          <div class="kpi-sub">(0.0303, ≥0, ≥$0) · 37 MCCs · Teste 2016: -US$ 5.605</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">#1 Fraudes: VP vs FN (Val → Teste)</div>
+          <div class="kpi-val">1.666 VP / 1.009 FN</div>
+          <div class="kpi-sub">Val: US$ 280.792 evitado vs US$ 123.557 perdido · Teste: 1.607 VP / 1.339 FN</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">#1 Legítimas: VN vs FP (Val → Teste)</div>
+          <div class="kpi-val">208.370 VN / 315 FP</div>
+          <div class="kpi-sub">Val: US$ 136.189 em FP (FPR 0,151%) · Teste: US$ 88.548 (FPR 0,131%)</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Decomposição #1 (Teste 2016)</div>
+          <div class="kpi-val">US$ 260.449 <span style="font-size:12px;color:#64748b">VP</span></div>
+          <div class="kpi-sub">− (FP US$ 88.548 + FN US$ 177.505) = <strong>-US$ 5.605</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>1. Visualizador Interativo da Matriz de Confusão 2×2</h2>
+        <p class="desc">Escolha qualquer trio de #1 a #10 para inspecionar contagens (VP, FN, FP, VN), volumes financeiros em dólar e o Saldo Financeiro na Validação (2015) e no Teste (2016).</p>
+        <div class="selector-row">
+          <label for="sel-all3000">Selecionar Trio:</label>
+          <select id="sel-all3000" onchange="renderMatrix('all3000', this.value)">
+            
+            <option value="0">#1 (0.0303 | ≥0 | ≥$0)</option>
+            
+            <option value="1">#2 (0.0303 | ≥0 | ≥$10)</option>
+            
+            <option value="2">#3 (0.0303 | ≥0 | ≥$20)</option>
+            
+            <option value="3">#4 (0.0330 | ≥0 | ≥$0)</option>
+            
+            <option value="4">#5 (0.0330 | ≥0 | ≥$10)</option>
+            
+            <option value="5">#6 (0.0303 | ≥0 | ≥$30)</option>
+            
+            <option value="6">#7 (0.0330 | ≥0 | ≥$20)</option>
+            
+            <option value="7">#8 (0.0330 | ≥0 | ≥$30)</option>
+            
+            <option value="8">#9 (0.0303 | ≥0 | ≥$40)</option>
+            
+            <option value="9">#10 (0.0330 | ≥0 | ≥$40)</option>
+            
+          </select>
+          <code id="expr-all3000"></code>
+        </div>
+        <div class="cm-pair" id="cm-container-all3000"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Matriz Completa & Saldo Financeiro — Validação (2015 · Critério de Ranking)</h2>
+        <p class="desc">Base de seleção dos Top 10 trios (211.360 transações | 2.675 fraudes | US$ 404.349 em fraudes).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="th-group th-rule" colspan="3">Definição do Trio</th>
+                <th class="th-group th-mat" colspan="4">Matriz de Confusão (Qtd.)</th>
+                <th class="th-group th-rate" colspan="3">Taxas</th>
+                <th class="th-group th-fin" colspan="5">Volumes Financeiros & Saldo (US$)</th>
+              </tr>
+              <tr>
+                <th>#</th>
+                <th>Trio (t1, t2, t3)</th>
+                <th>MCCs</th>
+                <th>VP</th>
+                <th>FN</th>
+                <th>FP</th>
+                <th>VN</th>
+                <th>FPR</th>
+                <th>FNR</th>
+                <th>FP:VP</th>
+                <th>Volume VP</th>
+                <th>Volume FN</th>
+                <th>Volume FP</th>
+                <th>Volume VN</th>
+                <th>Saldo = VP−(FP+FN)</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <td><strong>#1</strong></td>
+                <td><code>(0.0303, ≥ 0, ≥ US$ 0)</code></td>
+                <td>37</td>
+                <td><strong>1.666</strong></td>
+                <td>1.009</td>
+                <td>315</td>
+                <td>208.370</td>
+                <td>0,151%</td>
+                <td>37,72%</td>
+                <td>0,2:1</td>
+                <td>US$ 280.792</td>
+                <td>US$ 123.557</td>
+                <td>US$ 136.189</td>
+                <td>US$ 11.742.621</td>
+                <td class="num-pos">US$ 21.045</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#2</strong></td>
+                <td><code>(0.0303, ≥ 0, ≥ US$ 10)</code></td>
+                <td>37</td>
+                <td><strong>1.468</strong></td>
+                <td>1.207</td>
+                <td>315</td>
+                <td>208.370</td>
+                <td>0,151%</td>
+                <td>45,12%</td>
+                <td>0,2:1</td>
+                <td>US$ 280.062</td>
+                <td>US$ 124.287</td>
+                <td>US$ 136.189</td>
+                <td>US$ 11.742.621</td>
+                <td class="num-pos">US$ 19.585</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#3</strong></td>
+                <td><code>(0.0303, ≥ 0, ≥ US$ 20)</code></td>
+                <td>37</td>
+                <td><strong>1.377</strong></td>
+                <td>1.298</td>
+                <td>312</td>
+                <td>208.373</td>
+                <td>0,149%</td>
+                <td>48,52%</td>
+                <td>0,2:1</td>
+                <td>US$ 278.740</td>
+                <td>US$ 125.609</td>
+                <td>US$ 136.148</td>
+                <td>US$ 11.742.662</td>
+                <td class="num-pos">US$ 16.983</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#4</strong></td>
+                <td><code>(0.0330, ≥ 0, ≥ US$ 0)</code></td>
+                <td>36</td>
+                <td><strong>1.655</strong></td>
+                <td>1.020</td>
+                <td>315</td>
+                <td>208.370</td>
+                <td>0,151%</td>
+                <td>38,13%</td>
+                <td>0,2:1</td>
+                <td>US$ 278.745</td>
+                <td>US$ 125.604</td>
+                <td>US$ 136.189</td>
+                <td>US$ 11.742.621</td>
+                <td class="num-pos">US$ 16.951</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#5</strong></td>
+                <td><code>(0.0330, ≥ 0, ≥ US$ 10)</code></td>
+                <td>36</td>
+                <td><strong>1.457</strong></td>
+                <td>1.218</td>
+                <td>315</td>
+                <td>208.370</td>
+                <td>0,151%</td>
+                <td>45,53%</td>
+                <td>0,2:1</td>
+                <td>US$ 278.015</td>
+                <td>US$ 126.334</td>
+                <td>US$ 136.189</td>
+                <td>US$ 11.742.621</td>
+                <td class="num-pos">US$ 15.491</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#6</strong></td>
+                <td><code>(0.0303, ≥ 0, ≥ US$ 30)</code></td>
+                <td>37</td>
+                <td><strong>1.312</strong></td>
+                <td>1.363</td>
+                <td>305</td>
+                <td>208.380</td>
+                <td>0,146%</td>
+                <td>50,95%</td>
+                <td>0,2:1</td>
+                <td>US$ 277.146</td>
+                <td>US$ 127.204</td>
+                <td>US$ 135.984</td>
+                <td>US$ 11.742.826</td>
+                <td class="num-pos">US$ 13.958</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#7</strong></td>
+                <td><code>(0.0330, ≥ 0, ≥ US$ 20)</code></td>
+                <td>36</td>
+                <td><strong>1.366</strong></td>
+                <td>1.309</td>
+                <td>312</td>
+                <td>208.373</td>
+                <td>0,149%</td>
+                <td>48,93%</td>
+                <td>0,2:1</td>
+                <td>US$ 276.693</td>
+                <td>US$ 127.656</td>
+                <td>US$ 136.148</td>
+                <td>US$ 11.742.662</td>
+                <td class="num-pos">US$ 12.889</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#8</strong></td>
+                <td><code>(0.0330, ≥ 0, ≥ US$ 30)</code></td>
+                <td>36</td>
+                <td><strong>1.301</strong></td>
+                <td>1.374</td>
+                <td>305</td>
+                <td>208.380</td>
+                <td>0,146%</td>
+                <td>51,36%</td>
+                <td>0,2:1</td>
+                <td>US$ 275.099</td>
+                <td>US$ 129.251</td>
+                <td>US$ 135.984</td>
+                <td>US$ 11.742.826</td>
+                <td class="num-pos">US$ 9.864</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#9</strong></td>
+                <td><code>(0.0303, ≥ 0, ≥ US$ 40)</code></td>
+                <td>37</td>
+                <td><strong>1.246</strong></td>
+                <td>1.429</td>
+                <td>299</td>
+                <td>208.386</td>
+                <td>0,143%</td>
+                <td>53,42%</td>
+                <td>0,2:1</td>
+                <td>US$ 274.847</td>
+                <td>US$ 129.502</td>
+                <td>US$ 135.750</td>
+                <td>US$ 11.743.060</td>
+                <td class="num-pos">US$ 9.595</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#10</strong></td>
+                <td><code>(0.0330, ≥ 0, ≥ US$ 40)</code></td>
+                <td>36</td>
+                <td><strong>1.235</strong></td>
+                <td>1.440</td>
+                <td>299</td>
+                <td>208.386</td>
+                <td>0,143%</td>
+                <td>53,83%</td>
+                <td>0,2:1</td>
+                <td>US$ 272.800</td>
+                <td>US$ 131.549</td>
+                <td>US$ 135.750</td>
+                <td>US$ 11.743.060</td>
+                <td class="num-pos">US$ 5.501</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Matriz Completa & Saldo Financeiro — Teste Out-of-Time (2016)</h2>
+        <p class="desc">Desempenho cego em 2016 (213.058 transações | 2.946 fraudes | US$ 437.954 em fraudes) com os trios congelados.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="th-group th-rule" colspan="3">Definição do Trio</th>
+                <th class="th-group th-mat" colspan="4">Matriz de Confusão (Qtd.)</th>
+                <th class="th-group th-rate" colspan="3">Taxas</th>
+                <th class="th-group th-fin" colspan="5">Volumes Financeiros & Saldo (US$)</th>
+              </tr>
+              <tr>
+                <th>#</th>
+                <th>Trio (t1, t2, t3)</th>
+                <th>MCCs</th>
+                <th>VP</th>
+                <th>FN</th>
+                <th>FP</th>
+                <th>VN</th>
+                <th>FPR</th>
+                <th>FNR</th>
+                <th>FP:VP</th>
+                <th>Volume VP</th>
+                <th>Volume FN</th>
+                <th>Volume FP</th>
+                <th>Volume VN</th>
+                <th>Saldo = VP−(FP+FN)</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <td><strong>#1</strong></td>
+                <td><code>(0.0303, ≥ 0, ≥ US$ 0)</code></td>
+                <td>37</td>
+                <td><strong>1.607</strong></td>
+                <td>1.339</td>
+                <td>275</td>
+                <td>209.837</td>
+                <td>0,131%</td>
+                <td>45,45%</td>
+                <td>0,2:1</td>
+                <td>US$ 260.449</td>
+                <td>US$ 177.505</td>
+                <td>US$ 88.548</td>
+                <td>US$ 11.810.352</td>
+                <td class="num-neg">-US$ 5.605</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#2</strong></td>
+                <td><code>(0.0303, ≥ 0, ≥ US$ 10)</code></td>
+                <td>37</td>
+                <td><strong>1.405</strong></td>
+                <td>1.541</td>
+                <td>274</td>
+                <td>209.838</td>
+                <td>0,130%</td>
+                <td>52,31%</td>
+                <td>0,2:1</td>
+                <td>US$ 259.663</td>
+                <td>US$ 178.291</td>
+                <td>US$ 88.539</td>
+                <td>US$ 11.810.361</td>
+                <td class="num-neg">-US$ 7.167</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#3</strong></td>
+                <td><code>(0.0303, ≥ 0, ≥ US$ 20)</code></td>
+                <td>37</td>
+                <td><strong>1.318</strong></td>
+                <td>1.628</td>
+                <td>267</td>
+                <td>209.845</td>
+                <td>0,127%</td>
+                <td>55,26%</td>
+                <td>0,2:1</td>
+                <td>US$ 258.434</td>
+                <td>US$ 179.520</td>
+                <td>US$ 88.419</td>
+                <td>US$ 11.810.482</td>
+                <td class="num-neg">-US$ 9.505</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#4</strong></td>
+                <td><code>(0.0330, ≥ 0, ≥ US$ 0)</code></td>
+                <td>36</td>
+                <td><strong>1.605</strong></td>
+                <td>1.341</td>
+                <td>275</td>
+                <td>209.837</td>
+                <td>0,131%</td>
+                <td>45,52%</td>
+                <td>0,2:1</td>
+                <td>US$ 260.435</td>
+                <td>US$ 177.519</td>
+                <td>US$ 88.548</td>
+                <td>US$ 11.810.352</td>
+                <td class="num-neg">-US$ 5.633</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#5</strong></td>
+                <td><code>(0.0330, ≥ 0, ≥ US$ 10)</code></td>
+                <td>36</td>
+                <td><strong>1.404</strong></td>
+                <td>1.542</td>
+                <td>274</td>
+                <td>209.838</td>
+                <td>0,130%</td>
+                <td>52,34%</td>
+                <td>0,2:1</td>
+                <td>US$ 259.653</td>
+                <td>US$ 178.302</td>
+                <td>US$ 88.539</td>
+                <td>US$ 11.810.361</td>
+                <td class="num-neg">-US$ 7.188</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#6</strong></td>
+                <td><code>(0.0303, ≥ 0, ≥ US$ 30)</code></td>
+                <td>37</td>
+                <td><strong>1.271</strong></td>
+                <td>1.675</td>
+                <td>265</td>
+                <td>209.847</td>
+                <td>0,126%</td>
+                <td>56,86%</td>
+                <td>0,2:1</td>
+                <td>US$ 257.258</td>
+                <td>US$ 180.696</td>
+                <td>US$ 88.374</td>
+                <td>US$ 11.810.526</td>
+                <td class="num-neg">-US$ 11.812</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#7</strong></td>
+                <td><code>(0.0330, ≥ 0, ≥ US$ 20)</code></td>
+                <td>36</td>
+                <td><strong>1.318</strong></td>
+                <td>1.628</td>
+                <td>267</td>
+                <td>209.845</td>
+                <td>0,127%</td>
+                <td>55,26%</td>
+                <td>0,2:1</td>
+                <td>US$ 258.434</td>
+                <td>US$ 179.520</td>
+                <td>US$ 88.419</td>
+                <td>US$ 11.810.482</td>
+                <td class="num-neg">-US$ 9.505</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#8</strong></td>
+                <td><code>(0.0330, ≥ 0, ≥ US$ 30)</code></td>
+                <td>36</td>
+                <td><strong>1.271</strong></td>
+                <td>1.675</td>
+                <td>265</td>
+                <td>209.847</td>
+                <td>0,126%</td>
+                <td>56,86%</td>
+                <td>0,2:1</td>
+                <td>US$ 257.258</td>
+                <td>US$ 180.696</td>
+                <td>US$ 88.374</td>
+                <td>US$ 11.810.526</td>
+                <td class="num-neg">-US$ 11.812</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#9</strong></td>
+                <td><code>(0.0303, ≥ 0, ≥ US$ 40)</code></td>
+                <td>37</td>
+                <td><strong>1.225</strong></td>
+                <td>1.721</td>
+                <td>260</td>
+                <td>209.852</td>
+                <td>0,124%</td>
+                <td>58,42%</td>
+                <td>0,2:1</td>
+                <td>US$ 255.657</td>
+                <td>US$ 182.297</td>
+                <td>US$ 88.203</td>
+                <td>US$ 11.810.697</td>
+                <td class="num-neg">-US$ 14.843</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#10</strong></td>
+                <td><code>(0.0330, ≥ 0, ≥ US$ 40)</code></td>
+                <td>36</td>
+                <td><strong>1.225</strong></td>
+                <td>1.721</td>
+                <td>260</td>
+                <td>209.852</td>
+                <td>0,124%</td>
+                <td>58,42%</td>
+                <td>0,2:1</td>
+                <td>US$ 255.657</td>
+                <td>US$ 182.297</td>
+                <td>US$ 88.203</td>
+                <td>US$ 11.810.697</td>
+                <td class="num-neg">-US$ 14.843</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Comparativo de Volumes Financeiros & Saldo dos Top 10 Trios</h2>
+        <p class="desc">Saldo = Volume VP − (Volume FP + Volume FN) comparado aos três componentes em dólar.</p>
+        <div style="height:640px; width:100%;">                            <div id="chart_all3000_finance" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_all3000_finance")) {                    Plotly.newPlot(                        "chart_all3000_finance",                        [{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eSaldo = VP \u2212 (FP + FN): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"saldo_usd","marker":{"color":"#059669"},"name":"Saldo = VP \u2212 (FP + FN)","orientation":"h","showlegend":true,"text":["US$ 5.501","US$ 9.595","US$ 9.864","US$ 12.889","US$ 13.958","US$ 15.491","US$ 16.951","US$ 16.983","US$ 19.585","US$ 21.045"],"textposition":"outside","x":[5500.99,9595.05,9864.04,12889.22,13958.1,15491.3,16951.24,16983.28,19585.36,21045.3],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eVolume VP (Fraude Evitada): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"vp_usd","marker":{"color":"#2563eb"},"name":"Volume VP (Fraude Evitada)","orientation":"h","showlegend":true,"text":["US$ 272.800","US$ 274.847","US$ 275.099","US$ 276.693","US$ 277.146","US$ 278.015","US$ 278.745","US$ 278.740","US$ 280.062","US$ 280.792"],"textposition":"outside","x":[272800.2,274847.23,275098.53,276693.31,277145.56,278014.77,278744.74,278740.34,280061.8,280791.77],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eVolume FP (Leg\u00edtima Bloqueada): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"fp_usd","marker":{"color":"#f59e0b"},"name":"Volume FP (Leg\u00edtima Bloqueada)","orientation":"h","showlegend":true,"text":["US$ 135.750","US$ 135.750","US$ 135.984","US$ 136.148","US$ 135.984","US$ 136.189","US$ 136.189","US$ 136.148","US$ 136.189","US$ 136.189"],"textposition":"outside","x":[135750.17,135750.17,135983.78,136148.16,135983.78,136189.0,136189.0,136148.16,136189.0,136189.0],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eVolume FN (Fraude Perdida): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"fn_usd","marker":{"color":"#dc2626"},"name":"Volume FN (Fraude Perdida)","orientation":"h","showlegend":true,"text":["US$ 131.549","US$ 129.502","US$ 129.251","US$ 127.656","US$ 127.204","US$ 126.334","US$ 125.604","US$ 125.609","US$ 124.287","US$ 123.557"],"textposition":"outside","x":[131549.04,129502.01,129250.71,127655.93,127203.68,126334.47,125604.5,125608.9,124287.44,123557.47],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eSaldo = VP \u2212 (FP + FN): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"saldo_usd","marker":{"color":"#059669"},"name":"Saldo = VP \u2212 (FP + FN)","orientation":"h","showlegend":false,"text":["-US$ 14.843","-US$ 14.843","-US$ 11.812","-US$ 9.505","-US$ 11.812","-US$ 7.188","-US$ 5.633","-US$ 9.505","-US$ 7.167","-US$ 5.605"],"textposition":"outside","x":[-14843.05,-14843.05,-11812.41,-9505.41,-11812.41,-7187.98,-5632.65,-9505.41,-7167.08,-5604.93],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x2","yaxis":"y2"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eVolume VP (Fraude Evitada): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"vp_usd","marker":{"color":"#2563eb"},"name":"Volume VP (Fraude Evitada)","orientation":"h","showlegend":false,"text":["US$ 255.657","US$ 255.657","US$ 257.258","US$ 258.434","US$ 257.258","US$ 259.653","US$ 260.435","US$ 258.434","US$ 259.663","US$ 260.449"],"textposition":"outside","x":[255657.33,255657.33,257258.04,258433.98,257258.04,259652.95,260435.1,258433.98,259663.4,260448.96],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x2","yaxis":"y2"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eVolume FP (Leg\u00edtima Bloqueada): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"fp_usd","marker":{"color":"#f59e0b"},"name":"Volume FP (Leg\u00edtima Bloqueada)","orientation":"h","showlegend":false,"text":["US$ 88.203","US$ 88.203","US$ 88.374","US$ 88.419","US$ 88.374","US$ 88.539","US$ 88.548","US$ 88.419","US$ 88.539","US$ 88.548"],"textposition":"outside","x":[88203.26,88203.26,88374.04,88418.92,88374.04,88539.43,88548.4,88418.92,88539.43,88548.4],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x2","yaxis":"y2"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eVolume FN (Fraude Perdida): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"fn_usd","marker":{"color":"#dc2626"},"name":"Volume FN (Fraude Perdida)","orientation":"h","showlegend":false,"text":["US$ 182.297","US$ 182.297","US$ 180.696","US$ 179.520","US$ 180.696","US$ 178.302","US$ 177.519","US$ 179.520","US$ 178.291","US$ 177.505"],"textposition":"outside","x":[182297.12,182297.12,180696.41,179520.47,180696.41,178301.5,177519.35,179520.47,178291.05,177505.49],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.46],"range":[0.0,370645.1364]},"yaxis":{"anchor":"x","domain":[0.0,1.0]},"xaxis2":{"anchor":"y2","domain":[0.54,1.0],"range":[-21522.422499999997,343792.6272]},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"matches":"y","showticklabels":false},"annotations":[{"font":{"size":16},"showarrow":false,"text":"Valida\u00e7\u00e3o (2015) \u2014 Volumes & Saldo (US$)","x":0.23,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Teste Out-of-Time (2016) \u2014 Volumes & Saldo (US$)","x":0.77,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":235,"r":65,"t":85,"b":42},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"legend":{"orientation":"h","y":1.11,"x":0.5,"xanchor":"center"},"autosize":true,"height":640,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)","barmode":"group"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
+      </div>
+
+      <div class="card">
+        <h2>5. Comparativo de Contagens da Matriz: VP, FN e FP</h2>
+        <p class="desc">Quantidade de acertos (VP), fraudes perdidas (FN) e falsos alarmes (FP) na Validação e no Teste.</p>
+        <div style="height:580px; width:100%;">                            <div id="chart_all3000_matrix_counts" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_all3000_matrix_counts")) {                    Plotly.newPlot(                        "chart_all3000_matrix_counts",                        [{"cliponaxis":false,"hoverinfo":"text","hovertext":["\u003cb\u003e#10 (0.0330 | \u22650 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.235 (US$ 272.800)\u003cbr\u003eFN: 1.440 (US$ 131.549) \u00b7 FNR 53.83%\u003cbr\u003eFP: 299 (US$ 135.750) \u00b7 FPR 0.143%\u003cbr\u003eVN: 208.386 (US$ 11.743.060)\u003cbr\u003eSaldo: US$ 5.501","\u003cb\u003e#9 (0.0303 | \u22650 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.246 (US$ 274.847)\u003cbr\u003eFN: 1.429 (US$ 129.502) \u00b7 FNR 53.42%\u003cbr\u003eFP: 299 (US$ 135.750) \u00b7 FPR 0.143%\u003cbr\u003eVN: 208.386 (US$ 11.743.060)\u003cbr\u003eSaldo: US$ 9.595","\u003cb\u003e#8 (0.0330 | \u22650 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.301 (US$ 275.099)\u003cbr\u003eFN: 1.374 (US$ 129.251) \u00b7 FNR 51.36%\u003cbr\u003eFP: 305 (US$ 135.984) \u00b7 FPR 0.146%\u003cbr\u003eVN: 208.380 (US$ 11.742.826)\u003cbr\u003eSaldo: US$ 9.864","\u003cb\u003e#7 (0.0330 | \u22650 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.366 (US$ 276.693)\u003cbr\u003eFN: 1.309 (US$ 127.656) \u00b7 FNR 48.93%\u003cbr\u003eFP: 312 (US$ 136.148) \u00b7 FPR 0.149%\u003cbr\u003eVN: 208.373 (US$ 11.742.662)\u003cbr\u003eSaldo: US$ 12.889","\u003cb\u003e#6 (0.0303 | \u22650 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.312 (US$ 277.146)\u003cbr\u003eFN: 1.363 (US$ 127.204) \u00b7 FNR 50.95%\u003cbr\u003eFP: 305 (US$ 135.984) \u00b7 FPR 0.146%\u003cbr\u003eVN: 208.380 (US$ 11.742.826)\u003cbr\u003eSaldo: US$ 13.958","\u003cb\u003e#5 (0.0330 | \u22650 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.457 (US$ 278.015)\u003cbr\u003eFN: 1.218 (US$ 126.334) \u00b7 FNR 45.53%\u003cbr\u003eFP: 315 (US$ 136.189) \u00b7 FPR 0.151%\u003cbr\u003eVN: 208.370 (US$ 11.742.621)\u003cbr\u003eSaldo: US$ 15.491","\u003cb\u003e#4 (0.0330 | \u22650 | \u2265$0)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.655 (US$ 278.745)\u003cbr\u003eFN: 1.020 (US$ 125.604) \u00b7 FNR 38.13%\u003cbr\u003eFP: 315 (US$ 136.189) \u00b7 FPR 0.151%\u003cbr\u003eVN: 208.370 (US$ 11.742.621)\u003cbr\u003eSaldo: US$ 16.951","\u003cb\u003e#3 (0.0303 | \u22650 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.377 (US$ 278.740)\u003cbr\u003eFN: 1.298 (US$ 125.609) \u00b7 FNR 48.52%\u003cbr\u003eFP: 312 (US$ 136.148) \u00b7 FPR 0.149%\u003cbr\u003eVN: 208.373 (US$ 11.742.662)\u003cbr\u003eSaldo: US$ 16.983","\u003cb\u003e#2 (0.0303 | \u22650 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.468 (US$ 280.062)\u003cbr\u003eFN: 1.207 (US$ 124.287) \u00b7 FNR 45.12%\u003cbr\u003eFP: 315 (US$ 136.189) \u00b7 FPR 0.151%\u003cbr\u003eVN: 208.370 (US$ 11.742.621)\u003cbr\u003eSaldo: US$ 19.585","\u003cb\u003e#1 (0.0303 | \u22650 | \u2265$0)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.666 (US$ 280.792)\u003cbr\u003eFN: 1.009 (US$ 123.557) \u00b7 FNR 37.72%\u003cbr\u003eFP: 315 (US$ 136.189) \u00b7 FPR 0.151%\u003cbr\u003eVN: 208.370 (US$ 11.742.621)\u003cbr\u003eSaldo: US$ 21.045"],"legendgroup":"vp","marker":{"color":"#059669"},"name":"VP (Fraude Bloqueada)","orientation":"h","showlegend":true,"text":["1.235","1.246","1.301","1.366","1.312","1.457","1.655","1.377","1.468","1.666"],"textposition":"outside","x":[1235,1246,1301,1366,1312,1457,1655,1377,1468,1666],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hoverinfo":"text","hovertext":["\u003cb\u003e#10 (0.0330 | \u22650 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.235 (US$ 272.800)\u003cbr\u003eFN: 1.440 (US$ 131.549) \u00b7 FNR 53.83%\u003cbr\u003eFP: 299 (US$ 135.750) \u00b7 FPR 0.143%\u003cbr\u003eVN: 208.386 (US$ 11.743.060)\u003cbr\u003eSaldo: US$ 5.501","\u003cb\u003e#9 (0.0303 | \u22650 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.246 (US$ 274.847)\u003cbr\u003eFN: 1.429 (US$ 129.502) \u00b7 FNR 53.42%\u003cbr\u003eFP: 299 (US$ 135.750) \u00b7 FPR 0.143%\u003cbr\u003eVN: 208.386 (US$ 11.743.060)\u003cbr\u003eSaldo: US$ 9.595","\u003cb\u003e#8 (0.0330 | \u22650 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.301 (US$ 275.099)\u003cbr\u003eFN: 1.374 (US$ 129.251) \u00b7 FNR 51.36%\u003cbr\u003eFP: 305 (US$ 135.984) \u00b7 FPR 0.146%\u003cbr\u003eVN: 208.380 (US$ 11.742.826)\u003cbr\u003eSaldo: US$ 9.864","\u003cb\u003e#7 (0.0330 | \u22650 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.366 (US$ 276.693)\u003cbr\u003eFN: 1.309 (US$ 127.656) \u00b7 FNR 48.93%\u003cbr\u003eFP: 312 (US$ 136.148) \u00b7 FPR 0.149%\u003cbr\u003eVN: 208.373 (US$ 11.742.662)\u003cbr\u003eSaldo: US$ 12.889","\u003cb\u003e#6 (0.0303 | \u22650 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.312 (US$ 277.146)\u003cbr\u003eFN: 1.363 (US$ 127.204) \u00b7 FNR 50.95%\u003cbr\u003eFP: 305 (US$ 135.984) \u00b7 FPR 0.146%\u003cbr\u003eVN: 208.380 (US$ 11.742.826)\u003cbr\u003eSaldo: US$ 13.958","\u003cb\u003e#5 (0.0330 | \u22650 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.457 (US$ 278.015)\u003cbr\u003eFN: 1.218 (US$ 126.334) \u00b7 FNR 45.53%\u003cbr\u003eFP: 315 (US$ 136.189) \u00b7 FPR 0.151%\u003cbr\u003eVN: 208.370 (US$ 11.742.621)\u003cbr\u003eSaldo: US$ 15.491","\u003cb\u003e#4 (0.0330 | \u22650 | \u2265$0)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.655 (US$ 278.745)\u003cbr\u003eFN: 1.020 (US$ 125.604) \u00b7 FNR 38.13%\u003cbr\u003eFP: 315 (US$ 136.189) \u00b7 FPR 0.151%\u003cbr\u003eVN: 208.370 (US$ 11.742.621)\u003cbr\u003eSaldo: US$ 16.951","\u003cb\u003e#3 (0.0303 | \u22650 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.377 (US$ 278.740)\u003cbr\u003eFN: 1.298 (US$ 125.609) \u00b7 FNR 48.52%\u003cbr\u003eFP: 312 (US$ 136.148) \u00b7 FPR 0.149%\u003cbr\u003eVN: 208.373 (US$ 11.742.662)\u003cbr\u003eSaldo: US$ 16.983","\u003cb\u003e#2 (0.0303 | \u22650 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.468 (US$ 280.062)\u003cbr\u003eFN: 1.207 (US$ 124.287) \u00b7 FNR 45.12%\u003cbr\u003eFP: 315 (US$ 136.189) \u00b7 FPR 0.151%\u003cbr\u003eVN: 208.370 (US$ 11.742.621)\u003cbr\u003eSaldo: US$ 19.585","\u003cb\u003e#1 (0.0303 | \u22650 | \u2265$0)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.666 (US$ 280.792)\u003cbr\u003eFN: 1.009 (US$ 123.557) \u00b7 FNR 37.72%\u003cbr\u003eFP: 315 (US$ 136.189) \u00b7 FPR 0.151%\u003cbr\u003eVN: 208.370 (US$ 11.742.621)\u003cbr\u003eSaldo: US$ 21.045"],"legendgroup":"fn","marker":{"color":"#dc2626"},"name":"FN (Fraude Perdida)","orientation":"h","showlegend":true,"text":["1.440","1.429","1.374","1.309","1.363","1.218","1.020","1.298","1.207","1.009"],"textposition":"outside","x":[1440,1429,1374,1309,1363,1218,1020,1298,1207,1009],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hoverinfo":"text","hovertext":["\u003cb\u003e#10 (0.0330 | \u22650 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.235 (US$ 272.800)\u003cbr\u003eFN: 1.440 (US$ 131.549) \u00b7 FNR 53.83%\u003cbr\u003eFP: 299 (US$ 135.750) \u00b7 FPR 0.143%\u003cbr\u003eVN: 208.386 (US$ 11.743.060)\u003cbr\u003eSaldo: US$ 5.501","\u003cb\u003e#9 (0.0303 | \u22650 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.246 (US$ 274.847)\u003cbr\u003eFN: 1.429 (US$ 129.502) \u00b7 FNR 53.42%\u003cbr\u003eFP: 299 (US$ 135.750) \u00b7 FPR 0.143%\u003cbr\u003eVN: 208.386 (US$ 11.743.060)\u003cbr\u003eSaldo: US$ 9.595","\u003cb\u003e#8 (0.0330 | \u22650 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.301 (US$ 275.099)\u003cbr\u003eFN: 1.374 (US$ 129.251) \u00b7 FNR 51.36%\u003cbr\u003eFP: 305 (US$ 135.984) \u00b7 FPR 0.146%\u003cbr\u003eVN: 208.380 (US$ 11.742.826)\u003cbr\u003eSaldo: US$ 9.864","\u003cb\u003e#7 (0.0330 | \u22650 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.366 (US$ 276.693)\u003cbr\u003eFN: 1.309 (US$ 127.656) \u00b7 FNR 48.93%\u003cbr\u003eFP: 312 (US$ 136.148) \u00b7 FPR 0.149%\u003cbr\u003eVN: 208.373 (US$ 11.742.662)\u003cbr\u003eSaldo: US$ 12.889","\u003cb\u003e#6 (0.0303 | \u22650 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.312 (US$ 277.146)\u003cbr\u003eFN: 1.363 (US$ 127.204) \u00b7 FNR 50.95%\u003cbr\u003eFP: 305 (US$ 135.984) \u00b7 FPR 0.146%\u003cbr\u003eVN: 208.380 (US$ 11.742.826)\u003cbr\u003eSaldo: US$ 13.958","\u003cb\u003e#5 (0.0330 | \u22650 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.457 (US$ 278.015)\u003cbr\u003eFN: 1.218 (US$ 126.334) \u00b7 FNR 45.53%\u003cbr\u003eFP: 315 (US$ 136.189) \u00b7 FPR 0.151%\u003cbr\u003eVN: 208.370 (US$ 11.742.621)\u003cbr\u003eSaldo: US$ 15.491","\u003cb\u003e#4 (0.0330 | \u22650 | \u2265$0)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.655 (US$ 278.745)\u003cbr\u003eFN: 1.020 (US$ 125.604) \u00b7 FNR 38.13%\u003cbr\u003eFP: 315 (US$ 136.189) \u00b7 FPR 0.151%\u003cbr\u003eVN: 208.370 (US$ 11.742.621)\u003cbr\u003eSaldo: US$ 16.951","\u003cb\u003e#3 (0.0303 | \u22650 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.377 (US$ 278.740)\u003cbr\u003eFN: 1.298 (US$ 125.609) \u00b7 FNR 48.52%\u003cbr\u003eFP: 312 (US$ 136.148) \u00b7 FPR 0.149%\u003cbr\u003eVN: 208.373 (US$ 11.742.662)\u003cbr\u003eSaldo: US$ 16.983","\u003cb\u003e#2 (0.0303 | \u22650 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.468 (US$ 280.062)\u003cbr\u003eFN: 1.207 (US$ 124.287) \u00b7 FNR 45.12%\u003cbr\u003eFP: 315 (US$ 136.189) \u00b7 FPR 0.151%\u003cbr\u003eVN: 208.370 (US$ 11.742.621)\u003cbr\u003eSaldo: US$ 19.585","\u003cb\u003e#1 (0.0303 | \u22650 | \u2265$0)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.666 (US$ 280.792)\u003cbr\u003eFN: 1.009 (US$ 123.557) \u00b7 FNR 37.72%\u003cbr\u003eFP: 315 (US$ 136.189) \u00b7 FPR 0.151%\u003cbr\u003eVN: 208.370 (US$ 11.742.621)\u003cbr\u003eSaldo: US$ 21.045"],"legendgroup":"fp","marker":{"color":"#f59e0b"},"name":"FP (Leg\u00edtima Bloqueada)","orientation":"h","showlegend":true,"text":["299","299","305","312","305","315","315","312","315","315"],"textposition":"outside","x":[299,299,305,312,305,315,315,312,315,315],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hoverinfo":"text","hovertext":["\u003cb\u003e#10 (0.0330 | \u22650 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.225 (US$ 255.657)\u003cbr\u003eFN: 1.721 (US$ 182.297) \u00b7 FNR 58.42%\u003cbr\u003eFP: 260 (US$ 88.203) \u00b7 FPR 0.124%\u003cbr\u003eVN: 209.852 (US$ 11.810.697)\u003cbr\u003eSaldo: -US$ 14.843","\u003cb\u003e#9 (0.0303 | \u22650 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.225 (US$ 255.657)\u003cbr\u003eFN: 1.721 (US$ 182.297) \u00b7 FNR 58.42%\u003cbr\u003eFP: 260 (US$ 88.203) \u00b7 FPR 0.124%\u003cbr\u003eVN: 209.852 (US$ 11.810.697)\u003cbr\u003eSaldo: -US$ 14.843","\u003cb\u003e#8 (0.0330 | \u22650 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.271 (US$ 257.258)\u003cbr\u003eFN: 1.675 (US$ 180.696) \u00b7 FNR 56.86%\u003cbr\u003eFP: 265 (US$ 88.374) \u00b7 FPR 0.126%\u003cbr\u003eVN: 209.847 (US$ 11.810.526)\u003cbr\u003eSaldo: -US$ 11.812","\u003cb\u003e#7 (0.0330 | \u22650 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.318 (US$ 258.434)\u003cbr\u003eFN: 1.628 (US$ 179.520) \u00b7 FNR 55.26%\u003cbr\u003eFP: 267 (US$ 88.419) \u00b7 FPR 0.127%\u003cbr\u003eVN: 209.845 (US$ 11.810.482)\u003cbr\u003eSaldo: -US$ 9.505","\u003cb\u003e#6 (0.0303 | \u22650 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.271 (US$ 257.258)\u003cbr\u003eFN: 1.675 (US$ 180.696) \u00b7 FNR 56.86%\u003cbr\u003eFP: 265 (US$ 88.374) \u00b7 FPR 0.126%\u003cbr\u003eVN: 209.847 (US$ 11.810.526)\u003cbr\u003eSaldo: -US$ 11.812","\u003cb\u003e#5 (0.0330 | \u22650 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.404 (US$ 259.653)\u003cbr\u003eFN: 1.542 (US$ 178.302) \u00b7 FNR 52.34%\u003cbr\u003eFP: 274 (US$ 88.539) \u00b7 FPR 0.130%\u003cbr\u003eVN: 209.838 (US$ 11.810.361)\u003cbr\u003eSaldo: -US$ 7.188","\u003cb\u003e#4 (0.0330 | \u22650 | \u2265$0)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.605 (US$ 260.435)\u003cbr\u003eFN: 1.341 (US$ 177.519) \u00b7 FNR 45.52%\u003cbr\u003eFP: 275 (US$ 88.548) \u00b7 FPR 0.131%\u003cbr\u003eVN: 209.837 (US$ 11.810.352)\u003cbr\u003eSaldo: -US$ 5.633","\u003cb\u003e#3 (0.0303 | \u22650 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.318 (US$ 258.434)\u003cbr\u003eFN: 1.628 (US$ 179.520) \u00b7 FNR 55.26%\u003cbr\u003eFP: 267 (US$ 88.419) \u00b7 FPR 0.127%\u003cbr\u003eVN: 209.845 (US$ 11.810.482)\u003cbr\u003eSaldo: -US$ 9.505","\u003cb\u003e#2 (0.0303 | \u22650 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.405 (US$ 259.663)\u003cbr\u003eFN: 1.541 (US$ 178.291) \u00b7 FNR 52.31%\u003cbr\u003eFP: 274 (US$ 88.539) \u00b7 FPR 0.130%\u003cbr\u003eVN: 209.838 (US$ 11.810.361)\u003cbr\u003eSaldo: -US$ 7.167","\u003cb\u003e#1 (0.0303 | \u22650 | \u2265$0)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.607 (US$ 260.449)\u003cbr\u003eFN: 1.339 (US$ 177.505) \u00b7 FNR 45.45%\u003cbr\u003eFP: 275 (US$ 88.548) \u00b7 FPR 0.131%\u003cbr\u003eVN: 209.837 (US$ 11.810.352)\u003cbr\u003eSaldo: -US$ 5.605"],"legendgroup":"vp","marker":{"color":"#059669"},"name":"VP (Fraude Bloqueada)","orientation":"h","showlegend":false,"text":["1.225","1.225","1.271","1.318","1.271","1.404","1.605","1.318","1.405","1.607"],"textposition":"outside","x":[1225,1225,1271,1318,1271,1404,1605,1318,1405,1607],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x2","yaxis":"y2"},{"cliponaxis":false,"hoverinfo":"text","hovertext":["\u003cb\u003e#10 (0.0330 | \u22650 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.225 (US$ 255.657)\u003cbr\u003eFN: 1.721 (US$ 182.297) \u00b7 FNR 58.42%\u003cbr\u003eFP: 260 (US$ 88.203) \u00b7 FPR 0.124%\u003cbr\u003eVN: 209.852 (US$ 11.810.697)\u003cbr\u003eSaldo: -US$ 14.843","\u003cb\u003e#9 (0.0303 | \u22650 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.225 (US$ 255.657)\u003cbr\u003eFN: 1.721 (US$ 182.297) \u00b7 FNR 58.42%\u003cbr\u003eFP: 260 (US$ 88.203) \u00b7 FPR 0.124%\u003cbr\u003eVN: 209.852 (US$ 11.810.697)\u003cbr\u003eSaldo: -US$ 14.843","\u003cb\u003e#8 (0.0330 | \u22650 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.271 (US$ 257.258)\u003cbr\u003eFN: 1.675 (US$ 180.696) \u00b7 FNR 56.86%\u003cbr\u003eFP: 265 (US$ 88.374) \u00b7 FPR 0.126%\u003cbr\u003eVN: 209.847 (US$ 11.810.526)\u003cbr\u003eSaldo: -US$ 11.812","\u003cb\u003e#7 (0.0330 | \u22650 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.318 (US$ 258.434)\u003cbr\u003eFN: 1.628 (US$ 179.520) \u00b7 FNR 55.26%\u003cbr\u003eFP: 267 (US$ 88.419) \u00b7 FPR 0.127%\u003cbr\u003eVN: 209.845 (US$ 11.810.482)\u003cbr\u003eSaldo: -US$ 9.505","\u003cb\u003e#6 (0.0303 | \u22650 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.271 (US$ 257.258)\u003cbr\u003eFN: 1.675 (US$ 180.696) \u00b7 FNR 56.86%\u003cbr\u003eFP: 265 (US$ 88.374) \u00b7 FPR 0.126%\u003cbr\u003eVN: 209.847 (US$ 11.810.526)\u003cbr\u003eSaldo: -US$ 11.812","\u003cb\u003e#5 (0.0330 | \u22650 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.404 (US$ 259.653)\u003cbr\u003eFN: 1.542 (US$ 178.302) \u00b7 FNR 52.34%\u003cbr\u003eFP: 274 (US$ 88.539) \u00b7 FPR 0.130%\u003cbr\u003eVN: 209.838 (US$ 11.810.361)\u003cbr\u003eSaldo: -US$ 7.188","\u003cb\u003e#4 (0.0330 | \u22650 | \u2265$0)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.605 (US$ 260.435)\u003cbr\u003eFN: 1.341 (US$ 177.519) \u00b7 FNR 45.52%\u003cbr\u003eFP: 275 (US$ 88.548) \u00b7 FPR 0.131%\u003cbr\u003eVN: 209.837 (US$ 11.810.352)\u003cbr\u003eSaldo: -US$ 5.633","\u003cb\u003e#3 (0.0303 | \u22650 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.318 (US$ 258.434)\u003cbr\u003eFN: 1.628 (US$ 179.520) \u00b7 FNR 55.26%\u003cbr\u003eFP: 267 (US$ 88.419) \u00b7 FPR 0.127%\u003cbr\u003eVN: 209.845 (US$ 11.810.482)\u003cbr\u003eSaldo: -US$ 9.505","\u003cb\u003e#2 (0.0303 | \u22650 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.405 (US$ 259.663)\u003cbr\u003eFN: 1.541 (US$ 178.291) \u00b7 FNR 52.31%\u003cbr\u003eFP: 274 (US$ 88.539) \u00b7 FPR 0.130%\u003cbr\u003eVN: 209.838 (US$ 11.810.361)\u003cbr\u003eSaldo: -US$ 7.167","\u003cb\u003e#1 (0.0303 | \u22650 | \u2265$0)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.607 (US$ 260.449)\u003cbr\u003eFN: 1.339 (US$ 177.505) \u00b7 FNR 45.45%\u003cbr\u003eFP: 275 (US$ 88.548) \u00b7 FPR 0.131%\u003cbr\u003eVN: 209.837 (US$ 11.810.352)\u003cbr\u003eSaldo: -US$ 5.605"],"legendgroup":"fn","marker":{"color":"#dc2626"},"name":"FN (Fraude Perdida)","orientation":"h","showlegend":false,"text":["1.721","1.721","1.675","1.628","1.675","1.542","1.341","1.628","1.541","1.339"],"textposition":"outside","x":[1721,1721,1675,1628,1675,1542,1341,1628,1541,1339],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x2","yaxis":"y2"},{"cliponaxis":false,"hoverinfo":"text","hovertext":["\u003cb\u003e#10 (0.0330 | \u22650 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.225 (US$ 255.657)\u003cbr\u003eFN: 1.721 (US$ 182.297) \u00b7 FNR 58.42%\u003cbr\u003eFP: 260 (US$ 88.203) \u00b7 FPR 0.124%\u003cbr\u003eVN: 209.852 (US$ 11.810.697)\u003cbr\u003eSaldo: -US$ 14.843","\u003cb\u003e#9 (0.0303 | \u22650 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.225 (US$ 255.657)\u003cbr\u003eFN: 1.721 (US$ 182.297) \u00b7 FNR 58.42%\u003cbr\u003eFP: 260 (US$ 88.203) \u00b7 FPR 0.124%\u003cbr\u003eVN: 209.852 (US$ 11.810.697)\u003cbr\u003eSaldo: -US$ 14.843","\u003cb\u003e#8 (0.0330 | \u22650 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.271 (US$ 257.258)\u003cbr\u003eFN: 1.675 (US$ 180.696) \u00b7 FNR 56.86%\u003cbr\u003eFP: 265 (US$ 88.374) \u00b7 FPR 0.126%\u003cbr\u003eVN: 209.847 (US$ 11.810.526)\u003cbr\u003eSaldo: -US$ 11.812","\u003cb\u003e#7 (0.0330 | \u22650 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.318 (US$ 258.434)\u003cbr\u003eFN: 1.628 (US$ 179.520) \u00b7 FNR 55.26%\u003cbr\u003eFP: 267 (US$ 88.419) \u00b7 FPR 0.127%\u003cbr\u003eVN: 209.845 (US$ 11.810.482)\u003cbr\u003eSaldo: -US$ 9.505","\u003cb\u003e#6 (0.0303 | \u22650 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.271 (US$ 257.258)\u003cbr\u003eFN: 1.675 (US$ 180.696) \u00b7 FNR 56.86%\u003cbr\u003eFP: 265 (US$ 88.374) \u00b7 FPR 0.126%\u003cbr\u003eVN: 209.847 (US$ 11.810.526)\u003cbr\u003eSaldo: -US$ 11.812","\u003cb\u003e#5 (0.0330 | \u22650 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.404 (US$ 259.653)\u003cbr\u003eFN: 1.542 (US$ 178.302) \u00b7 FNR 52.34%\u003cbr\u003eFP: 274 (US$ 88.539) \u00b7 FPR 0.130%\u003cbr\u003eVN: 209.838 (US$ 11.810.361)\u003cbr\u003eSaldo: -US$ 7.188","\u003cb\u003e#4 (0.0330 | \u22650 | \u2265$0)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.605 (US$ 260.435)\u003cbr\u003eFN: 1.341 (US$ 177.519) \u00b7 FNR 45.52%\u003cbr\u003eFP: 275 (US$ 88.548) \u00b7 FPR 0.131%\u003cbr\u003eVN: 209.837 (US$ 11.810.352)\u003cbr\u003eSaldo: -US$ 5.633","\u003cb\u003e#3 (0.0303 | \u22650 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.318 (US$ 258.434)\u003cbr\u003eFN: 1.628 (US$ 179.520) \u00b7 FNR 55.26%\u003cbr\u003eFP: 267 (US$ 88.419) \u00b7 FPR 0.127%\u003cbr\u003eVN: 209.845 (US$ 11.810.482)\u003cbr\u003eSaldo: -US$ 9.505","\u003cb\u003e#2 (0.0303 | \u22650 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.405 (US$ 259.663)\u003cbr\u003eFN: 1.541 (US$ 178.291) \u00b7 FNR 52.31%\u003cbr\u003eFP: 274 (US$ 88.539) \u00b7 FPR 0.130%\u003cbr\u003eVN: 209.838 (US$ 11.810.361)\u003cbr\u003eSaldo: -US$ 7.167","\u003cb\u003e#1 (0.0303 | \u22650 | \u2265$0)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.607 (US$ 260.449)\u003cbr\u003eFN: 1.339 (US$ 177.505) \u00b7 FNR 45.45%\u003cbr\u003eFP: 275 (US$ 88.548) \u00b7 FPR 0.131%\u003cbr\u003eVN: 209.837 (US$ 11.810.352)\u003cbr\u003eSaldo: -US$ 5.605"],"legendgroup":"fp","marker":{"color":"#f59e0b"},"name":"FP (Leg\u00edtima Bloqueada)","orientation":"h","showlegend":false,"text":["260","260","265","267","265","274","275","267","274","275"],"textposition":"outside","x":[260,260,265,267,265,274,275,267,274,275],"y":["#10 (0.0330 | \u22650 | \u2265$40)","#9 (0.0303 | \u22650 | \u2265$40)","#8 (0.0330 | \u22650 | \u2265$30)","#7 (0.0330 | \u22650 | \u2265$20)","#6 (0.0303 | \u22650 | \u2265$30)","#5 (0.0330 | \u22650 | \u2265$10)","#4 (0.0330 | \u22650 | \u2265$0)","#3 (0.0303 | \u22650 | \u2265$20)","#2 (0.0303 | \u22650 | \u2265$10)","#1 (0.0303 | \u22650 | \u2265$0)"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.46],"range":[0,2132.48]},"yaxis":{"anchor":"x","domain":[0.0,1.0]},"xaxis2":{"anchor":"y2","domain":[0.54,1.0],"range":[0,2202.88]},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"matches":"y","showticklabels":false},"annotations":[{"font":{"size":16},"showarrow":false,"text":"Valida\u00e7\u00e3o (2015) \u2014 Qtd. VP, FN e FP","x":0.23,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Teste Out-of-Time (2016) \u2014 Qtd. VP, FN e FP","x":0.77,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":235,"r":50,"t":85,"b":42},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"legend":{"orientation":"h","y":1.11,"x":0.5,"xanchor":"center"},"autosize":true,"height":580,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)","barmode":"group"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
+      </div>
+    </div>
+    
+    <div id="panel-strict3d" class="tab-panel ">
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="kpi-label">#1 Melhor Trio (Validação 2015)</div>
+          <div class="kpi-val num-pos">US$ 3.093</div>
+          <div class="kpi-sub">(0.0303, ≥1, ≥$10) · 37 MCCs · Teste 2016: -US$ 53.307</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">#1 Fraudes: VP vs FN (Val → Teste)</div>
+          <div class="kpi-val">1.307 VP / 1.368 FN</div>
+          <div class="kpi-sub">Val: US$ 250.937 evitado vs US$ 153.412 perdido · Teste: 1.190 VP / 1.756 FN</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">#1 Legítimas: VN vs FP (Val → Teste)</div>
+          <div class="kpi-val">208.458 VN / 227 FP</div>
+          <div class="kpi-sub">Val: US$ 94.432 em FP (FPR 0,109%) · Teste: US$ 53.318 (FPR 0,085%)</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Decomposição #1 (Teste 2016)</div>
+          <div class="kpi-val">US$ 218.983 <span style="font-size:12px;color:#64748b">VP</span></div>
+          <div class="kpi-sub">− (FP US$ 53.318 + FN US$ 218.972) = <strong>-US$ 53.307</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>1. Visualizador Interativo da Matriz de Confusão 2×2</h2>
+        <p class="desc">Escolha qualquer trio de #1 a #10 para inspecionar contagens (VP, FN, FP, VN), volumes financeiros em dólar e o Saldo Financeiro na Validação (2015) e no Teste (2016).</p>
+        <div class="selector-row">
+          <label for="sel-strict3d">Selecionar Trio:</label>
+          <select id="sel-strict3d" onchange="renderMatrix('strict3d', this.value)">
+            
+            <option value="0">#1 (0.0303 | ≥1 | ≥$10)</option>
+            
+            <option value="1">#2 (0.0303 | ≥1 | ≥$20)</option>
+            
+            <option value="2">#3 (0.0330 | ≥1 | ≥$10)</option>
+            
+            <option value="3">#4 (0.0303 | ≥1 | ≥$30)</option>
+            
+            <option value="4">#5 (0.0330 | ≥1 | ≥$20)</option>
+            
+            <option value="5">#6 (0.0330 | ≥1 | ≥$30)</option>
+            
+            <option value="6">#7 (0.0303 | ≥1 | ≥$40)</option>
+            
+            <option value="7">#8 (0.0330 | ≥1 | ≥$40)</option>
+            
+            <option value="8">#9 (0.0303 | ≥1 | ≥$50)</option>
+            
+            <option value="9">#10 (0.0330 | ≥1 | ≥$50)</option>
+            
+          </select>
+          <code id="expr-strict3d"></code>
+        </div>
+        <div class="cm-pair" id="cm-container-strict3d"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Matriz Completa & Saldo Financeiro — Validação (2015 · Critério de Ranking)</h2>
+        <p class="desc">Base de seleção dos Top 10 trios (211.360 transações | 2.675 fraudes | US$ 404.349 em fraudes).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="th-group th-rule" colspan="3">Definição do Trio</th>
+                <th class="th-group th-mat" colspan="4">Matriz de Confusão (Qtd.)</th>
+                <th class="th-group th-rate" colspan="3">Taxas</th>
+                <th class="th-group th-fin" colspan="5">Volumes Financeiros & Saldo (US$)</th>
+              </tr>
+              <tr>
+                <th>#</th>
+                <th>Trio (t1, t2, t3)</th>
+                <th>MCCs</th>
+                <th>VP</th>
+                <th>FN</th>
+                <th>FP</th>
+                <th>VN</th>
+                <th>FPR</th>
+                <th>FNR</th>
+                <th>FP:VP</th>
+                <th>Volume VP</th>
+                <th>Volume FN</th>
+                <th>Volume FP</th>
+                <th>Volume VN</th>
+                <th>Saldo = VP−(FP+FN)</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <td><strong>#1</strong></td>
+                <td><code>(0.0303, ≥ 1, ≥ US$ 10)</code></td>
+                <td>37</td>
+                <td><strong>1.307</strong></td>
+                <td>1.368</td>
+                <td>227</td>
+                <td>208.458</td>
+                <td>0,109%</td>
+                <td>51,14%</td>
+                <td>0,2:1</td>
+                <td>US$ 250.937</td>
+                <td>US$ 153.412</td>
+                <td>US$ 94.432</td>
+                <td>US$ 11.784.378</td>
+                <td class="num-pos">US$ 3.093</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#2</strong></td>
+                <td><code>(0.0303, ≥ 1, ≥ US$ 20)</code></td>
+                <td>37</td>
+                <td><strong>1.223</strong></td>
+                <td>1.452</td>
+                <td>225</td>
+                <td>208.460</td>
+                <td>0,108%</td>
+                <td>54,28%</td>
+                <td>0,2:1</td>
+                <td>US$ 249.726</td>
+                <td>US$ 154.623</td>
+                <td>US$ 94.408</td>
+                <td>US$ 11.784.402</td>
+                <td class="num-pos">US$ 695</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#3</strong></td>
+                <td><code>(0.0330, ≥ 1, ≥ US$ 10)</code></td>
+                <td>36</td>
+                <td><strong>1.298</strong></td>
+                <td>1.377</td>
+                <td>227</td>
+                <td>208.458</td>
+                <td>0,109%</td>
+                <td>51,48%</td>
+                <td>0,2:1</td>
+                <td>US$ 249.531</td>
+                <td>US$ 154.819</td>
+                <td>US$ 94.432</td>
+                <td>US$ 11.784.378</td>
+                <td class="num-pos">US$ 280</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#4</strong></td>
+                <td><code>(0.0303, ≥ 1, ≥ US$ 30)</code></td>
+                <td>37</td>
+                <td><strong>1.168</strong></td>
+                <td>1.507</td>
+                <td>218</td>
+                <td>208.467</td>
+                <td>0,104%</td>
+                <td>56,34%</td>
+                <td>0,2:1</td>
+                <td>US$ 248.376</td>
+                <td>US$ 155.973</td>
+                <td>US$ 94.243</td>
+                <td>US$ 11.784.567</td>
+                <td class="num-neg">-US$ 1.841</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#5</strong></td>
+                <td><code>(0.0330, ≥ 1, ≥ US$ 20)</code></td>
+                <td>36</td>
+                <td><strong>1.214</strong></td>
+                <td>1.461</td>
+                <td>225</td>
+                <td>208.460</td>
+                <td>0,108%</td>
+                <td>54,62%</td>
+                <td>0,2:1</td>
+                <td>US$ 248.319</td>
+                <td>US$ 156.030</td>
+                <td>US$ 94.408</td>
+                <td>US$ 11.784.402</td>
+                <td class="num-neg">-US$ 2.119</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#6</strong></td>
+                <td><code>(0.0330, ≥ 1, ≥ US$ 30)</code></td>
+                <td>36</td>
+                <td><strong>1.159</strong></td>
+                <td>1.516</td>
+                <td>218</td>
+                <td>208.467</td>
+                <td>0,104%</td>
+                <td>56,67%</td>
+                <td>0,2:1</td>
+                <td>US$ 246.969</td>
+                <td>US$ 157.380</td>
+                <td>US$ 94.243</td>
+                <td>US$ 11.784.567</td>
+                <td class="num-neg">-US$ 4.654</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#7</strong></td>
+                <td><code>(0.0303, ≥ 1, ≥ US$ 40)</code></td>
+                <td>37</td>
+                <td><strong>1.106</strong></td>
+                <td>1.569</td>
+                <td>213</td>
+                <td>208.472</td>
+                <td>0,102%</td>
+                <td>58,65%</td>
+                <td>0,2:1</td>
+                <td>US$ 246.210</td>
+                <td>US$ 158.139</td>
+                <td>US$ 94.048</td>
+                <td>US$ 11.784.762</td>
+                <td class="num-neg">-US$ 5.978</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#8</strong></td>
+                <td><code>(0.0330, ≥ 1, ≥ US$ 40)</code></td>
+                <td>36</td>
+                <td><strong>1.097</strong></td>
+                <td>1.578</td>
+                <td>213</td>
+                <td>208.472</td>
+                <td>0,102%</td>
+                <td>58,99%</td>
+                <td>0,2:1</td>
+                <td>US$ 244.803</td>
+                <td>US$ 159.546</td>
+                <td>US$ 94.048</td>
+                <td>US$ 11.784.762</td>
+                <td class="num-neg">-US$ 8.791</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#9</strong></td>
+                <td><code>(0.0303, ≥ 1, ≥ US$ 50)</code></td>
+                <td>37</td>
+                <td><strong>1.049</strong></td>
+                <td>1.626</td>
+                <td>210</td>
+                <td>208.475</td>
+                <td>0,101%</td>
+                <td>60,79%</td>
+                <td>0,2:1</td>
+                <td>US$ 243.642</td>
+                <td>US$ 160.708</td>
+                <td>US$ 93.913</td>
+                <td>US$ 11.784.897</td>
+                <td class="num-neg">-US$ 10.979</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#10</strong></td>
+                <td><code>(0.0330, ≥ 1, ≥ US$ 50)</code></td>
+                <td>36</td>
+                <td><strong>1.040</strong></td>
+                <td>1.635</td>
+                <td>210</td>
+                <td>208.475</td>
+                <td>0,101%</td>
+                <td>61,12%</td>
+                <td>0,2:1</td>
+                <td>US$ 242.235</td>
+                <td>US$ 162.114</td>
+                <td>US$ 93.913</td>
+                <td>US$ 11.784.897</td>
+                <td class="num-neg">-US$ 13.792</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Matriz Completa & Saldo Financeiro — Teste Out-of-Time (2016)</h2>
+        <p class="desc">Desempenho cego em 2016 (213.058 transações | 2.946 fraudes | US$ 437.954 em fraudes) com os trios congelados.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="th-group th-rule" colspan="3">Definição do Trio</th>
+                <th class="th-group th-mat" colspan="4">Matriz de Confusão (Qtd.)</th>
+                <th class="th-group th-rate" colspan="3">Taxas</th>
+                <th class="th-group th-fin" colspan="5">Volumes Financeiros & Saldo (US$)</th>
+              </tr>
+              <tr>
+                <th>#</th>
+                <th>Trio (t1, t2, t3)</th>
+                <th>MCCs</th>
+                <th>VP</th>
+                <th>FN</th>
+                <th>FP</th>
+                <th>VN</th>
+                <th>FPR</th>
+                <th>FNR</th>
+                <th>FP:VP</th>
+                <th>Volume VP</th>
+                <th>Volume FN</th>
+                <th>Volume FP</th>
+                <th>Volume VN</th>
+                <th>Saldo = VP−(FP+FN)</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <td><strong>#1</strong></td>
+                <td><code>(0.0303, ≥ 1, ≥ US$ 10)</code></td>
+                <td>37</td>
+                <td><strong>1.190</strong></td>
+                <td>1.756</td>
+                <td>179</td>
+                <td>209.933</td>
+                <td>0,085%</td>
+                <td>59,61%</td>
+                <td>0,1:1</td>
+                <td>US$ 218.983</td>
+                <td>US$ 218.972</td>
+                <td>US$ 53.318</td>
+                <td>US$ 11.845.582</td>
+                <td class="num-neg">-US$ 53.307</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#2</strong></td>
+                <td><code>(0.0303, ≥ 1, ≥ US$ 20)</code></td>
+                <td>37</td>
+                <td><strong>1.120</strong></td>
+                <td>1.826</td>
+                <td>175</td>
+                <td>209.937</td>
+                <td>0,083%</td>
+                <td>61,98%</td>
+                <td>0,2:1</td>
+                <td>US$ 217.986</td>
+                <td>US$ 219.968</td>
+                <td>US$ 53.243</td>
+                <td>US$ 11.845.657</td>
+                <td class="num-neg">-US$ 55.226</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#3</strong></td>
+                <td><code>(0.0330, ≥ 1, ≥ US$ 10)</code></td>
+                <td>36</td>
+                <td><strong>1.189</strong></td>
+                <td>1.757</td>
+                <td>179</td>
+                <td>209.933</td>
+                <td>0,085%</td>
+                <td>59,64%</td>
+                <td>0,1:1</td>
+                <td>US$ 218.972</td>
+                <td>US$ 218.982</td>
+                <td>US$ 53.318</td>
+                <td>US$ 11.845.582</td>
+                <td class="num-neg">-US$ 53.328</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#4</strong></td>
+                <td><code>(0.0303, ≥ 1, ≥ US$ 30)</code></td>
+                <td>37</td>
+                <td><strong>1.083</strong></td>
+                <td>1.863</td>
+                <td>174</td>
+                <td>209.938</td>
+                <td>0,083%</td>
+                <td>63,24%</td>
+                <td>0,2:1</td>
+                <td>US$ 217.061</td>
+                <td>US$ 220.893</td>
+                <td>US$ 53.221</td>
+                <td>US$ 11.845.680</td>
+                <td class="num-neg">-US$ 57.052</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#5</strong></td>
+                <td><code>(0.0330, ≥ 1, ≥ US$ 20)</code></td>
+                <td>36</td>
+                <td><strong>1.120</strong></td>
+                <td>1.826</td>
+                <td>175</td>
+                <td>209.937</td>
+                <td>0,083%</td>
+                <td>61,98%</td>
+                <td>0,2:1</td>
+                <td>US$ 217.986</td>
+                <td>US$ 219.968</td>
+                <td>US$ 53.243</td>
+                <td>US$ 11.845.657</td>
+                <td class="num-neg">-US$ 55.226</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#6</strong></td>
+                <td><code>(0.0330, ≥ 1, ≥ US$ 30)</code></td>
+                <td>36</td>
+                <td><strong>1.083</strong></td>
+                <td>1.863</td>
+                <td>174</td>
+                <td>209.938</td>
+                <td>0,083%</td>
+                <td>63,24%</td>
+                <td>0,2:1</td>
+                <td>US$ 217.061</td>
+                <td>US$ 220.893</td>
+                <td>US$ 53.221</td>
+                <td>US$ 11.845.680</td>
+                <td class="num-neg">-US$ 57.052</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#7</strong></td>
+                <td><code>(0.0303, ≥ 1, ≥ US$ 40)</code></td>
+                <td>37</td>
+                <td><strong>1.042</strong></td>
+                <td>1.904</td>
+                <td>170</td>
+                <td>209.942</td>
+                <td>0,081%</td>
+                <td>64,63%</td>
+                <td>0,2:1</td>
+                <td>US$ 215.639</td>
+                <td>US$ 222.315</td>
+                <td>US$ 53.084</td>
+                <td>US$ 11.845.816</td>
+                <td class="num-neg">-US$ 59.760</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#8</strong></td>
+                <td><code>(0.0330, ≥ 1, ≥ US$ 40)</code></td>
+                <td>36</td>
+                <td><strong>1.042</strong></td>
+                <td>1.904</td>
+                <td>170</td>
+                <td>209.942</td>
+                <td>0,081%</td>
+                <td>64,63%</td>
+                <td>0,2:1</td>
+                <td>US$ 215.639</td>
+                <td>US$ 222.315</td>
+                <td>US$ 53.084</td>
+                <td>US$ 11.845.816</td>
+                <td class="num-neg">-US$ 59.760</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#9</strong></td>
+                <td><code>(0.0303, ≥ 1, ≥ US$ 50)</code></td>
+                <td>37</td>
+                <td><strong>983</strong></td>
+                <td>1.963</td>
+                <td>163</td>
+                <td>209.949</td>
+                <td>0,078%</td>
+                <td>66,63%</td>
+                <td>0,2:1</td>
+                <td>US$ 212.968</td>
+                <td>US$ 224.986</td>
+                <td>US$ 52.771</td>
+                <td>US$ 11.846.129</td>
+                <td class="num-neg">-US$ 64.790</td>
+              </tr>
+              
+              <tr>
+                <td><strong>#10</strong></td>
+                <td><code>(0.0330, ≥ 1, ≥ US$ 50)</code></td>
+                <td>36</td>
+                <td><strong>983</strong></td>
+                <td>1.963</td>
+                <td>163</td>
+                <td>209.949</td>
+                <td>0,078%</td>
+                <td>66,63%</td>
+                <td>0,2:1</td>
+                <td>US$ 212.968</td>
+                <td>US$ 224.986</td>
+                <td>US$ 52.771</td>
+                <td>US$ 11.846.129</td>
+                <td class="num-neg">-US$ 64.790</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Comparativo de Volumes Financeiros & Saldo dos Top 10 Trios</h2>
+        <p class="desc">Saldo = Volume VP − (Volume FP + Volume FN) comparado aos três componentes em dólar.</p>
+        <div style="height:640px; width:100%;">                            <div id="chart_strict3d_finance" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_strict3d_finance")) {                    Plotly.newPlot(                        "chart_strict3d_finance",                        [{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eSaldo = VP \u2212 (FP + FN): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"saldo_usd","marker":{"color":"#059669"},"name":"Saldo = VP \u2212 (FP + FN)","orientation":"h","showlegend":true,"text":["-US$ 13.792","-US$ 10.979","-US$ 8.791","-US$ 5.978","-US$ 4.654","-US$ 2.119","-US$ 1.841","US$ 280","US$ 695","US$ 3.093"],"textposition":"outside","x":[-13792.42,-10978.98,-8791.4,-5977.96,-4654.09,-2118.63,-1840.65,279.97,694.81,3093.41],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eVolume VP (Fraude Evitada): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"vp_usd","marker":{"color":"#2563eb"},"name":"Volume VP (Fraude Evitada)","orientation":"h","showlegend":true,"text":["US$ 242.235","US$ 243.642","US$ 244.803","US$ 246.210","US$ 246.969","US$ 248.319","US$ 248.376","US$ 249.531","US$ 249.726","US$ 250.937"],"textposition":"outside","x":[242234.93,243641.65,244803.09,246209.81,246969.24,248319.16,248375.96,249530.65,249725.88,250937.37],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eVolume FP (Leg\u00edtima Bloqueada): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"fp_usd","marker":{"color":"#f59e0b"},"name":"Volume FP (Leg\u00edtima Bloqueada)","orientation":"h","showlegend":true,"text":["US$ 93.913","US$ 93.913","US$ 94.048","US$ 94.048","US$ 94.243","US$ 94.408","US$ 94.243","US$ 94.432","US$ 94.408","US$ 94.432"],"textposition":"outside","x":[93913.04,93913.04,94048.34,94048.34,94243.33,94407.71,94243.33,94432.09,94407.71,94432.09],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eVolume FN (Fraude Perdida): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"fn_usd","marker":{"color":"#dc2626"},"name":"Volume FN (Fraude Perdida)","orientation":"h","showlegend":true,"text":["US$ 162.114","US$ 160.708","US$ 159.546","US$ 158.139","US$ 157.380","US$ 156.030","US$ 155.973","US$ 154.819","US$ 154.623","US$ 153.412"],"textposition":"outside","x":[162114.31,160707.59,159546.15,158139.43,157380.0,156030.08,155973.28,154818.59,154623.36,153411.87],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eSaldo = VP \u2212 (FP + FN): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"saldo_usd","marker":{"color":"#059669"},"name":"Saldo = VP \u2212 (FP + FN)","orientation":"h","showlegend":false,"text":["-US$ 64.790","-US$ 64.790","-US$ 59.760","-US$ 59.760","-US$ 57.052","-US$ 55.226","-US$ 57.052","-US$ 53.328","-US$ 55.226","-US$ 53.307"],"textposition":"outside","x":[-64789.75,-64789.75,-59760.48,-59760.48,-57052.37,-55225.69,-57052.37,-53327.9,-55225.69,-53307.0],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x2","yaxis":"y2"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eVolume VP (Fraude Evitada): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"vp_usd","marker":{"color":"#2563eb"},"name":"Volume VP (Fraude Evitada)","orientation":"h","showlegend":false,"text":["US$ 212.968","US$ 212.968","US$ 215.639","US$ 215.639","US$ 217.061","US$ 217.986","US$ 217.061","US$ 218.972","US$ 217.986","US$ 218.983"],"textposition":"outside","x":[212967.97,212967.97,215638.99,215638.99,217061.37,217985.96,217061.37,218972.46,217985.96,218982.91],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x2","yaxis":"y2"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eVolume FP (Leg\u00edtima Bloqueada): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"fp_usd","marker":{"color":"#f59e0b"},"name":"Volume FP (Leg\u00edtima Bloqueada)","orientation":"h","showlegend":false,"text":["US$ 52.771","US$ 52.771","US$ 53.084","US$ 53.084","US$ 53.221","US$ 53.243","US$ 53.221","US$ 53.318","US$ 53.243","US$ 53.318"],"textposition":"outside","x":[52771.24,52771.24,53084.01,53084.01,53220.66,53243.16,53220.66,53318.37,53243.16,53318.37],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x2","yaxis":"y2"},{"cliponaxis":false,"hovertemplate":"%{y}\u003cbr\u003eVolume FN (Fraude Perdida): %{text}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"fn_usd","marker":{"color":"#dc2626"},"name":"Volume FN (Fraude Perdida)","orientation":"h","showlegend":false,"text":["US$ 224.986","US$ 224.986","US$ 222.315","US$ 222.315","US$ 220.893","US$ 219.968","US$ 220.893","US$ 218.982","US$ 219.968","US$ 218.972"],"textposition":"outside","x":[224986.48,224986.48,222315.46,222315.46,220893.08,219968.49,220893.08,218981.99,219968.49,218971.54],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.46],"range":[-19999.009,331237.3284]},"yaxis":{"anchor":"x","domain":[0.0,1.0]},"xaxis2":{"anchor":"y2","domain":[0.54,1.0],"range":[-93945.1375,296982.1536]},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"matches":"y","showticklabels":false},"annotations":[{"font":{"size":16},"showarrow":false,"text":"Valida\u00e7\u00e3o (2015) \u2014 Volumes & Saldo (US$)","x":0.23,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Teste Out-of-Time (2016) \u2014 Volumes & Saldo (US$)","x":0.77,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":235,"r":65,"t":85,"b":42},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"legend":{"orientation":"h","y":1.11,"x":0.5,"xanchor":"center"},"autosize":true,"height":640,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)","barmode":"group"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
+      </div>
+
+      <div class="card">
+        <h2>5. Comparativo de Contagens da Matriz: VP, FN e FP</h2>
+        <p class="desc">Quantidade de acertos (VP), fraudes perdidas (FN) e falsos alarmes (FP) na Validação e no Teste.</p>
+        <div style="height:580px; width:100%;">                            <div id="chart_strict3d_matrix_counts" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_strict3d_matrix_counts")) {                    Plotly.newPlot(                        "chart_strict3d_matrix_counts",                        [{"cliponaxis":false,"hoverinfo":"text","hovertext":["\u003cb\u003e#10 (0.0330 | \u22651 | \u2265$50)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.040 (US$ 242.235)\u003cbr\u003eFN: 1.635 (US$ 162.114) \u00b7 FNR 61.12%\u003cbr\u003eFP: 210 (US$ 93.913) \u00b7 FPR 0.101%\u003cbr\u003eVN: 208.475 (US$ 11.784.897)\u003cbr\u003eSaldo: -US$ 13.792","\u003cb\u003e#9 (0.0303 | \u22651 | \u2265$50)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.049 (US$ 243.642)\u003cbr\u003eFN: 1.626 (US$ 160.708) \u00b7 FNR 60.79%\u003cbr\u003eFP: 210 (US$ 93.913) \u00b7 FPR 0.101%\u003cbr\u003eVN: 208.475 (US$ 11.784.897)\u003cbr\u003eSaldo: -US$ 10.979","\u003cb\u003e#8 (0.0330 | \u22651 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.097 (US$ 244.803)\u003cbr\u003eFN: 1.578 (US$ 159.546) \u00b7 FNR 58.99%\u003cbr\u003eFP: 213 (US$ 94.048) \u00b7 FPR 0.102%\u003cbr\u003eVN: 208.472 (US$ 11.784.762)\u003cbr\u003eSaldo: -US$ 8.791","\u003cb\u003e#7 (0.0303 | \u22651 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.106 (US$ 246.210)\u003cbr\u003eFN: 1.569 (US$ 158.139) \u00b7 FNR 58.65%\u003cbr\u003eFP: 213 (US$ 94.048) \u00b7 FPR 0.102%\u003cbr\u003eVN: 208.472 (US$ 11.784.762)\u003cbr\u003eSaldo: -US$ 5.978","\u003cb\u003e#6 (0.0330 | \u22651 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.159 (US$ 246.969)\u003cbr\u003eFN: 1.516 (US$ 157.380) \u00b7 FNR 56.67%\u003cbr\u003eFP: 218 (US$ 94.243) \u00b7 FPR 0.104%\u003cbr\u003eVN: 208.467 (US$ 11.784.567)\u003cbr\u003eSaldo: -US$ 4.654","\u003cb\u003e#5 (0.0330 | \u22651 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.214 (US$ 248.319)\u003cbr\u003eFN: 1.461 (US$ 156.030) \u00b7 FNR 54.62%\u003cbr\u003eFP: 225 (US$ 94.408) \u00b7 FPR 0.108%\u003cbr\u003eVN: 208.460 (US$ 11.784.402)\u003cbr\u003eSaldo: -US$ 2.119","\u003cb\u003e#4 (0.0303 | \u22651 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.168 (US$ 248.376)\u003cbr\u003eFN: 1.507 (US$ 155.973) \u00b7 FNR 56.34%\u003cbr\u003eFP: 218 (US$ 94.243) \u00b7 FPR 0.104%\u003cbr\u003eVN: 208.467 (US$ 11.784.567)\u003cbr\u003eSaldo: -US$ 1.841","\u003cb\u003e#3 (0.0330 | \u22651 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.298 (US$ 249.531)\u003cbr\u003eFN: 1.377 (US$ 154.819) \u00b7 FNR 51.48%\u003cbr\u003eFP: 227 (US$ 94.432) \u00b7 FPR 0.109%\u003cbr\u003eVN: 208.458 (US$ 11.784.378)\u003cbr\u003eSaldo: US$ 280","\u003cb\u003e#2 (0.0303 | \u22651 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.223 (US$ 249.726)\u003cbr\u003eFN: 1.452 (US$ 154.623) \u00b7 FNR 54.28%\u003cbr\u003eFP: 225 (US$ 94.408) \u00b7 FPR 0.108%\u003cbr\u003eVN: 208.460 (US$ 11.784.402)\u003cbr\u003eSaldo: US$ 695","\u003cb\u003e#1 (0.0303 | \u22651 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.307 (US$ 250.937)\u003cbr\u003eFN: 1.368 (US$ 153.412) \u00b7 FNR 51.14%\u003cbr\u003eFP: 227 (US$ 94.432) \u00b7 FPR 0.109%\u003cbr\u003eVN: 208.458 (US$ 11.784.378)\u003cbr\u003eSaldo: US$ 3.093"],"legendgroup":"vp","marker":{"color":"#059669"},"name":"VP (Fraude Bloqueada)","orientation":"h","showlegend":true,"text":["1.040","1.049","1.097","1.106","1.159","1.214","1.168","1.298","1.223","1.307"],"textposition":"outside","x":[1040,1049,1097,1106,1159,1214,1168,1298,1223,1307],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hoverinfo":"text","hovertext":["\u003cb\u003e#10 (0.0330 | \u22651 | \u2265$50)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.040 (US$ 242.235)\u003cbr\u003eFN: 1.635 (US$ 162.114) \u00b7 FNR 61.12%\u003cbr\u003eFP: 210 (US$ 93.913) \u00b7 FPR 0.101%\u003cbr\u003eVN: 208.475 (US$ 11.784.897)\u003cbr\u003eSaldo: -US$ 13.792","\u003cb\u003e#9 (0.0303 | \u22651 | \u2265$50)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.049 (US$ 243.642)\u003cbr\u003eFN: 1.626 (US$ 160.708) \u00b7 FNR 60.79%\u003cbr\u003eFP: 210 (US$ 93.913) \u00b7 FPR 0.101%\u003cbr\u003eVN: 208.475 (US$ 11.784.897)\u003cbr\u003eSaldo: -US$ 10.979","\u003cb\u003e#8 (0.0330 | \u22651 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.097 (US$ 244.803)\u003cbr\u003eFN: 1.578 (US$ 159.546) \u00b7 FNR 58.99%\u003cbr\u003eFP: 213 (US$ 94.048) \u00b7 FPR 0.102%\u003cbr\u003eVN: 208.472 (US$ 11.784.762)\u003cbr\u003eSaldo: -US$ 8.791","\u003cb\u003e#7 (0.0303 | \u22651 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.106 (US$ 246.210)\u003cbr\u003eFN: 1.569 (US$ 158.139) \u00b7 FNR 58.65%\u003cbr\u003eFP: 213 (US$ 94.048) \u00b7 FPR 0.102%\u003cbr\u003eVN: 208.472 (US$ 11.784.762)\u003cbr\u003eSaldo: -US$ 5.978","\u003cb\u003e#6 (0.0330 | \u22651 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.159 (US$ 246.969)\u003cbr\u003eFN: 1.516 (US$ 157.380) \u00b7 FNR 56.67%\u003cbr\u003eFP: 218 (US$ 94.243) \u00b7 FPR 0.104%\u003cbr\u003eVN: 208.467 (US$ 11.784.567)\u003cbr\u003eSaldo: -US$ 4.654","\u003cb\u003e#5 (0.0330 | \u22651 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.214 (US$ 248.319)\u003cbr\u003eFN: 1.461 (US$ 156.030) \u00b7 FNR 54.62%\u003cbr\u003eFP: 225 (US$ 94.408) \u00b7 FPR 0.108%\u003cbr\u003eVN: 208.460 (US$ 11.784.402)\u003cbr\u003eSaldo: -US$ 2.119","\u003cb\u003e#4 (0.0303 | \u22651 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.168 (US$ 248.376)\u003cbr\u003eFN: 1.507 (US$ 155.973) \u00b7 FNR 56.34%\u003cbr\u003eFP: 218 (US$ 94.243) \u00b7 FPR 0.104%\u003cbr\u003eVN: 208.467 (US$ 11.784.567)\u003cbr\u003eSaldo: -US$ 1.841","\u003cb\u003e#3 (0.0330 | \u22651 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.298 (US$ 249.531)\u003cbr\u003eFN: 1.377 (US$ 154.819) \u00b7 FNR 51.48%\u003cbr\u003eFP: 227 (US$ 94.432) \u00b7 FPR 0.109%\u003cbr\u003eVN: 208.458 (US$ 11.784.378)\u003cbr\u003eSaldo: US$ 280","\u003cb\u003e#2 (0.0303 | \u22651 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.223 (US$ 249.726)\u003cbr\u003eFN: 1.452 (US$ 154.623) \u00b7 FNR 54.28%\u003cbr\u003eFP: 225 (US$ 94.408) \u00b7 FPR 0.108%\u003cbr\u003eVN: 208.460 (US$ 11.784.402)\u003cbr\u003eSaldo: US$ 695","\u003cb\u003e#1 (0.0303 | \u22651 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.307 (US$ 250.937)\u003cbr\u003eFN: 1.368 (US$ 153.412) \u00b7 FNR 51.14%\u003cbr\u003eFP: 227 (US$ 94.432) \u00b7 FPR 0.109%\u003cbr\u003eVN: 208.458 (US$ 11.784.378)\u003cbr\u003eSaldo: US$ 3.093"],"legendgroup":"fn","marker":{"color":"#dc2626"},"name":"FN (Fraude Perdida)","orientation":"h","showlegend":true,"text":["1.635","1.626","1.578","1.569","1.516","1.461","1.507","1.377","1.452","1.368"],"textposition":"outside","x":[1635,1626,1578,1569,1516,1461,1507,1377,1452,1368],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hoverinfo":"text","hovertext":["\u003cb\u003e#10 (0.0330 | \u22651 | \u2265$50)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.040 (US$ 242.235)\u003cbr\u003eFN: 1.635 (US$ 162.114) \u00b7 FNR 61.12%\u003cbr\u003eFP: 210 (US$ 93.913) \u00b7 FPR 0.101%\u003cbr\u003eVN: 208.475 (US$ 11.784.897)\u003cbr\u003eSaldo: -US$ 13.792","\u003cb\u003e#9 (0.0303 | \u22651 | \u2265$50)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.049 (US$ 243.642)\u003cbr\u003eFN: 1.626 (US$ 160.708) \u00b7 FNR 60.79%\u003cbr\u003eFP: 210 (US$ 93.913) \u00b7 FPR 0.101%\u003cbr\u003eVN: 208.475 (US$ 11.784.897)\u003cbr\u003eSaldo: -US$ 10.979","\u003cb\u003e#8 (0.0330 | \u22651 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.097 (US$ 244.803)\u003cbr\u003eFN: 1.578 (US$ 159.546) \u00b7 FNR 58.99%\u003cbr\u003eFP: 213 (US$ 94.048) \u00b7 FPR 0.102%\u003cbr\u003eVN: 208.472 (US$ 11.784.762)\u003cbr\u003eSaldo: -US$ 8.791","\u003cb\u003e#7 (0.0303 | \u22651 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.106 (US$ 246.210)\u003cbr\u003eFN: 1.569 (US$ 158.139) \u00b7 FNR 58.65%\u003cbr\u003eFP: 213 (US$ 94.048) \u00b7 FPR 0.102%\u003cbr\u003eVN: 208.472 (US$ 11.784.762)\u003cbr\u003eSaldo: -US$ 5.978","\u003cb\u003e#6 (0.0330 | \u22651 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.159 (US$ 246.969)\u003cbr\u003eFN: 1.516 (US$ 157.380) \u00b7 FNR 56.67%\u003cbr\u003eFP: 218 (US$ 94.243) \u00b7 FPR 0.104%\u003cbr\u003eVN: 208.467 (US$ 11.784.567)\u003cbr\u003eSaldo: -US$ 4.654","\u003cb\u003e#5 (0.0330 | \u22651 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.214 (US$ 248.319)\u003cbr\u003eFN: 1.461 (US$ 156.030) \u00b7 FNR 54.62%\u003cbr\u003eFP: 225 (US$ 94.408) \u00b7 FPR 0.108%\u003cbr\u003eVN: 208.460 (US$ 11.784.402)\u003cbr\u003eSaldo: -US$ 2.119","\u003cb\u003e#4 (0.0303 | \u22651 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.168 (US$ 248.376)\u003cbr\u003eFN: 1.507 (US$ 155.973) \u00b7 FNR 56.34%\u003cbr\u003eFP: 218 (US$ 94.243) \u00b7 FPR 0.104%\u003cbr\u003eVN: 208.467 (US$ 11.784.567)\u003cbr\u003eSaldo: -US$ 1.841","\u003cb\u003e#3 (0.0330 | \u22651 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.298 (US$ 249.531)\u003cbr\u003eFN: 1.377 (US$ 154.819) \u00b7 FNR 51.48%\u003cbr\u003eFP: 227 (US$ 94.432) \u00b7 FPR 0.109%\u003cbr\u003eVN: 208.458 (US$ 11.784.378)\u003cbr\u003eSaldo: US$ 280","\u003cb\u003e#2 (0.0303 | \u22651 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.223 (US$ 249.726)\u003cbr\u003eFN: 1.452 (US$ 154.623) \u00b7 FNR 54.28%\u003cbr\u003eFP: 225 (US$ 94.408) \u00b7 FPR 0.108%\u003cbr\u003eVN: 208.460 (US$ 11.784.402)\u003cbr\u003eSaldo: US$ 695","\u003cb\u003e#1 (0.0303 | \u22651 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.307 (US$ 250.937)\u003cbr\u003eFN: 1.368 (US$ 153.412) \u00b7 FNR 51.14%\u003cbr\u003eFP: 227 (US$ 94.432) \u00b7 FPR 0.109%\u003cbr\u003eVN: 208.458 (US$ 11.784.378)\u003cbr\u003eSaldo: US$ 3.093"],"legendgroup":"fp","marker":{"color":"#f59e0b"},"name":"FP (Leg\u00edtima Bloqueada)","orientation":"h","showlegend":true,"text":["210","210","213","213","218","225","218","227","225","227"],"textposition":"outside","x":[210,210,213,213,218,225,218,227,225,227],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"hoverinfo":"text","hovertext":["\u003cb\u003e#10 (0.0330 | \u22651 | \u2265$50)\u003c\u002fb\u003e\u003cbr\u003eVP: 983 (US$ 212.968)\u003cbr\u003eFN: 1.963 (US$ 224.986) \u00b7 FNR 66.63%\u003cbr\u003eFP: 163 (US$ 52.771) \u00b7 FPR 0.078%\u003cbr\u003eVN: 209.949 (US$ 11.846.129)\u003cbr\u003eSaldo: -US$ 64.790","\u003cb\u003e#9 (0.0303 | \u22651 | \u2265$50)\u003c\u002fb\u003e\u003cbr\u003eVP: 983 (US$ 212.968)\u003cbr\u003eFN: 1.963 (US$ 224.986) \u00b7 FNR 66.63%\u003cbr\u003eFP: 163 (US$ 52.771) \u00b7 FPR 0.078%\u003cbr\u003eVN: 209.949 (US$ 11.846.129)\u003cbr\u003eSaldo: -US$ 64.790","\u003cb\u003e#8 (0.0330 | \u22651 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.042 (US$ 215.639)\u003cbr\u003eFN: 1.904 (US$ 222.315) \u00b7 FNR 64.63%\u003cbr\u003eFP: 170 (US$ 53.084) \u00b7 FPR 0.081%\u003cbr\u003eVN: 209.942 (US$ 11.845.816)\u003cbr\u003eSaldo: -US$ 59.760","\u003cb\u003e#7 (0.0303 | \u22651 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.042 (US$ 215.639)\u003cbr\u003eFN: 1.904 (US$ 222.315) \u00b7 FNR 64.63%\u003cbr\u003eFP: 170 (US$ 53.084) \u00b7 FPR 0.081%\u003cbr\u003eVN: 209.942 (US$ 11.845.816)\u003cbr\u003eSaldo: -US$ 59.760","\u003cb\u003e#6 (0.0330 | \u22651 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.083 (US$ 217.061)\u003cbr\u003eFN: 1.863 (US$ 220.893) \u00b7 FNR 63.24%\u003cbr\u003eFP: 174 (US$ 53.221) \u00b7 FPR 0.083%\u003cbr\u003eVN: 209.938 (US$ 11.845.680)\u003cbr\u003eSaldo: -US$ 57.052","\u003cb\u003e#5 (0.0330 | \u22651 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.120 (US$ 217.986)\u003cbr\u003eFN: 1.826 (US$ 219.968) \u00b7 FNR 61.98%\u003cbr\u003eFP: 175 (US$ 53.243) \u00b7 FPR 0.083%\u003cbr\u003eVN: 209.937 (US$ 11.845.657)\u003cbr\u003eSaldo: -US$ 55.226","\u003cb\u003e#4 (0.0303 | \u22651 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.083 (US$ 217.061)\u003cbr\u003eFN: 1.863 (US$ 220.893) \u00b7 FNR 63.24%\u003cbr\u003eFP: 174 (US$ 53.221) \u00b7 FPR 0.083%\u003cbr\u003eVN: 209.938 (US$ 11.845.680)\u003cbr\u003eSaldo: -US$ 57.052","\u003cb\u003e#3 (0.0330 | \u22651 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.189 (US$ 218.972)\u003cbr\u003eFN: 1.757 (US$ 218.982) \u00b7 FNR 59.64%\u003cbr\u003eFP: 179 (US$ 53.318) \u00b7 FPR 0.085%\u003cbr\u003eVN: 209.933 (US$ 11.845.582)\u003cbr\u003eSaldo: -US$ 53.328","\u003cb\u003e#2 (0.0303 | \u22651 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.120 (US$ 217.986)\u003cbr\u003eFN: 1.826 (US$ 219.968) \u00b7 FNR 61.98%\u003cbr\u003eFP: 175 (US$ 53.243) \u00b7 FPR 0.083%\u003cbr\u003eVN: 209.937 (US$ 11.845.657)\u003cbr\u003eSaldo: -US$ 55.226","\u003cb\u003e#1 (0.0303 | \u22651 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.190 (US$ 218.983)\u003cbr\u003eFN: 1.756 (US$ 218.972) \u00b7 FNR 59.61%\u003cbr\u003eFP: 179 (US$ 53.318) \u00b7 FPR 0.085%\u003cbr\u003eVN: 209.933 (US$ 11.845.582)\u003cbr\u003eSaldo: -US$ 53.307"],"legendgroup":"vp","marker":{"color":"#059669"},"name":"VP (Fraude Bloqueada)","orientation":"h","showlegend":false,"text":["983","983","1.042","1.042","1.083","1.120","1.083","1.189","1.120","1.190"],"textposition":"outside","x":[983,983,1042,1042,1083,1120,1083,1189,1120,1190],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x2","yaxis":"y2"},{"cliponaxis":false,"hoverinfo":"text","hovertext":["\u003cb\u003e#10 (0.0330 | \u22651 | \u2265$50)\u003c\u002fb\u003e\u003cbr\u003eVP: 983 (US$ 212.968)\u003cbr\u003eFN: 1.963 (US$ 224.986) \u00b7 FNR 66.63%\u003cbr\u003eFP: 163 (US$ 52.771) \u00b7 FPR 0.078%\u003cbr\u003eVN: 209.949 (US$ 11.846.129)\u003cbr\u003eSaldo: -US$ 64.790","\u003cb\u003e#9 (0.0303 | \u22651 | \u2265$50)\u003c\u002fb\u003e\u003cbr\u003eVP: 983 (US$ 212.968)\u003cbr\u003eFN: 1.963 (US$ 224.986) \u00b7 FNR 66.63%\u003cbr\u003eFP: 163 (US$ 52.771) \u00b7 FPR 0.078%\u003cbr\u003eVN: 209.949 (US$ 11.846.129)\u003cbr\u003eSaldo: -US$ 64.790","\u003cb\u003e#8 (0.0330 | \u22651 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.042 (US$ 215.639)\u003cbr\u003eFN: 1.904 (US$ 222.315) \u00b7 FNR 64.63%\u003cbr\u003eFP: 170 (US$ 53.084) \u00b7 FPR 0.081%\u003cbr\u003eVN: 209.942 (US$ 11.845.816)\u003cbr\u003eSaldo: -US$ 59.760","\u003cb\u003e#7 (0.0303 | \u22651 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.042 (US$ 215.639)\u003cbr\u003eFN: 1.904 (US$ 222.315) \u00b7 FNR 64.63%\u003cbr\u003eFP: 170 (US$ 53.084) \u00b7 FPR 0.081%\u003cbr\u003eVN: 209.942 (US$ 11.845.816)\u003cbr\u003eSaldo: -US$ 59.760","\u003cb\u003e#6 (0.0330 | \u22651 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.083 (US$ 217.061)\u003cbr\u003eFN: 1.863 (US$ 220.893) \u00b7 FNR 63.24%\u003cbr\u003eFP: 174 (US$ 53.221) \u00b7 FPR 0.083%\u003cbr\u003eVN: 209.938 (US$ 11.845.680)\u003cbr\u003eSaldo: -US$ 57.052","\u003cb\u003e#5 (0.0330 | \u22651 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.120 (US$ 217.986)\u003cbr\u003eFN: 1.826 (US$ 219.968) \u00b7 FNR 61.98%\u003cbr\u003eFP: 175 (US$ 53.243) \u00b7 FPR 0.083%\u003cbr\u003eVN: 209.937 (US$ 11.845.657)\u003cbr\u003eSaldo: -US$ 55.226","\u003cb\u003e#4 (0.0303 | \u22651 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.083 (US$ 217.061)\u003cbr\u003eFN: 1.863 (US$ 220.893) \u00b7 FNR 63.24%\u003cbr\u003eFP: 174 (US$ 53.221) \u00b7 FPR 0.083%\u003cbr\u003eVN: 209.938 (US$ 11.845.680)\u003cbr\u003eSaldo: -US$ 57.052","\u003cb\u003e#3 (0.0330 | \u22651 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.189 (US$ 218.972)\u003cbr\u003eFN: 1.757 (US$ 218.982) \u00b7 FNR 59.64%\u003cbr\u003eFP: 179 (US$ 53.318) \u00b7 FPR 0.085%\u003cbr\u003eVN: 209.933 (US$ 11.845.582)\u003cbr\u003eSaldo: -US$ 53.328","\u003cb\u003e#2 (0.0303 | \u22651 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.120 (US$ 217.986)\u003cbr\u003eFN: 1.826 (US$ 219.968) \u00b7 FNR 61.98%\u003cbr\u003eFP: 175 (US$ 53.243) \u00b7 FPR 0.083%\u003cbr\u003eVN: 209.937 (US$ 11.845.657)\u003cbr\u003eSaldo: -US$ 55.226","\u003cb\u003e#1 (0.0303 | \u22651 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.190 (US$ 218.983)\u003cbr\u003eFN: 1.756 (US$ 218.972) \u00b7 FNR 59.61%\u003cbr\u003eFP: 179 (US$ 53.318) \u00b7 FPR 0.085%\u003cbr\u003eVN: 209.933 (US$ 11.845.582)\u003cbr\u003eSaldo: -US$ 53.307"],"legendgroup":"fn","marker":{"color":"#dc2626"},"name":"FN (Fraude Perdida)","orientation":"h","showlegend":false,"text":["1.963","1.963","1.904","1.904","1.863","1.826","1.863","1.757","1.826","1.756"],"textposition":"outside","x":[1963,1963,1904,1904,1863,1826,1863,1757,1826,1756],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x2","yaxis":"y2"},{"cliponaxis":false,"hoverinfo":"text","hovertext":["\u003cb\u003e#10 (0.0330 | \u22651 | \u2265$50)\u003c\u002fb\u003e\u003cbr\u003eVP: 983 (US$ 212.968)\u003cbr\u003eFN: 1.963 (US$ 224.986) \u00b7 FNR 66.63%\u003cbr\u003eFP: 163 (US$ 52.771) \u00b7 FPR 0.078%\u003cbr\u003eVN: 209.949 (US$ 11.846.129)\u003cbr\u003eSaldo: -US$ 64.790","\u003cb\u003e#9 (0.0303 | \u22651 | \u2265$50)\u003c\u002fb\u003e\u003cbr\u003eVP: 983 (US$ 212.968)\u003cbr\u003eFN: 1.963 (US$ 224.986) \u00b7 FNR 66.63%\u003cbr\u003eFP: 163 (US$ 52.771) \u00b7 FPR 0.078%\u003cbr\u003eVN: 209.949 (US$ 11.846.129)\u003cbr\u003eSaldo: -US$ 64.790","\u003cb\u003e#8 (0.0330 | \u22651 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.042 (US$ 215.639)\u003cbr\u003eFN: 1.904 (US$ 222.315) \u00b7 FNR 64.63%\u003cbr\u003eFP: 170 (US$ 53.084) \u00b7 FPR 0.081%\u003cbr\u003eVN: 209.942 (US$ 11.845.816)\u003cbr\u003eSaldo: -US$ 59.760","\u003cb\u003e#7 (0.0303 | \u22651 | \u2265$40)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.042 (US$ 215.639)\u003cbr\u003eFN: 1.904 (US$ 222.315) \u00b7 FNR 64.63%\u003cbr\u003eFP: 170 (US$ 53.084) \u00b7 FPR 0.081%\u003cbr\u003eVN: 209.942 (US$ 11.845.816)\u003cbr\u003eSaldo: -US$ 59.760","\u003cb\u003e#6 (0.0330 | \u22651 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.083 (US$ 217.061)\u003cbr\u003eFN: 1.863 (US$ 220.893) \u00b7 FNR 63.24%\u003cbr\u003eFP: 174 (US$ 53.221) \u00b7 FPR 0.083%\u003cbr\u003eVN: 209.938 (US$ 11.845.680)\u003cbr\u003eSaldo: -US$ 57.052","\u003cb\u003e#5 (0.0330 | \u22651 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.120 (US$ 217.986)\u003cbr\u003eFN: 1.826 (US$ 219.968) \u00b7 FNR 61.98%\u003cbr\u003eFP: 175 (US$ 53.243) \u00b7 FPR 0.083%\u003cbr\u003eVN: 209.937 (US$ 11.845.657)\u003cbr\u003eSaldo: -US$ 55.226","\u003cb\u003e#4 (0.0303 | \u22651 | \u2265$30)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.083 (US$ 217.061)\u003cbr\u003eFN: 1.863 (US$ 220.893) \u00b7 FNR 63.24%\u003cbr\u003eFP: 174 (US$ 53.221) \u00b7 FPR 0.083%\u003cbr\u003eVN: 209.938 (US$ 11.845.680)\u003cbr\u003eSaldo: -US$ 57.052","\u003cb\u003e#3 (0.0330 | \u22651 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.189 (US$ 218.972)\u003cbr\u003eFN: 1.757 (US$ 218.982) \u00b7 FNR 59.64%\u003cbr\u003eFP: 179 (US$ 53.318) \u00b7 FPR 0.085%\u003cbr\u003eVN: 209.933 (US$ 11.845.582)\u003cbr\u003eSaldo: -US$ 53.328","\u003cb\u003e#2 (0.0303 | \u22651 | \u2265$20)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.120 (US$ 217.986)\u003cbr\u003eFN: 1.826 (US$ 219.968) \u00b7 FNR 61.98%\u003cbr\u003eFP: 175 (US$ 53.243) \u00b7 FPR 0.083%\u003cbr\u003eVN: 209.937 (US$ 11.845.657)\u003cbr\u003eSaldo: -US$ 55.226","\u003cb\u003e#1 (0.0303 | \u22651 | \u2265$10)\u003c\u002fb\u003e\u003cbr\u003eVP: 1.190 (US$ 218.983)\u003cbr\u003eFN: 1.756 (US$ 218.972) \u00b7 FNR 59.61%\u003cbr\u003eFP: 179 (US$ 53.318) \u00b7 FPR 0.085%\u003cbr\u003eVN: 209.933 (US$ 11.845.582)\u003cbr\u003eSaldo: -US$ 53.307"],"legendgroup":"fp","marker":{"color":"#f59e0b"},"name":"FP (Leg\u00edtima Bloqueada)","orientation":"h","showlegend":false,"text":["163","163","170","170","174","175","174","179","175","179"],"textposition":"outside","x":[163,163,170,170,174,175,174,179,175,179],"y":["#10 (0.0330 | \u22651 | \u2265$50)","#9 (0.0303 | \u22651 | \u2265$50)","#8 (0.0330 | \u22651 | \u2265$40)","#7 (0.0303 | \u22651 | \u2265$40)","#6 (0.0330 | \u22651 | \u2265$30)","#5 (0.0330 | \u22651 | \u2265$20)","#4 (0.0303 | \u22651 | \u2265$30)","#3 (0.0330 | \u22651 | \u2265$10)","#2 (0.0303 | \u22651 | \u2265$20)","#1 (0.0303 | \u22651 | \u2265$10)"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.46],"range":[0,2092.8]},"yaxis":{"anchor":"x","domain":[0.0,1.0]},"xaxis2":{"anchor":"y2","domain":[0.54,1.0],"range":[0,2512.64]},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"matches":"y","showticklabels":false},"annotations":[{"font":{"size":16},"showarrow":false,"text":"Valida\u00e7\u00e3o (2015) \u2014 Qtd. VP, FN e FP","x":0.23,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Teste Out-of-Time (2016) \u2014 Qtd. VP, FN e FP","x":0.77,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":235,"r":50,"t":85,"b":42},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"legend":{"orientation":"h","y":1.11,"x":0.5,"xanchor":"center"},"autosize":true,"height":580,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)","barmode":"group"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
+      </div>
+    </div>
+    
+  </main>
+
+  <script>
+    const MATRIX_DATA = {"all3000": [{"rank": 1, "label": "#1 (0.0303 | ≥0 | ≥$0)", "expr": "mcc_fraud_rate_train >= 0.0303 AND tx_count_24h >= 0 AND amount >= 0", "n_mccs": 37, "val": {"vp": "1.666", "vp_pct": "62,28%", "vp_usd": "US$ 280.792", "fn": "1.009", "fnr": "37,72%", "fn_usd": "US$ 123.557", "fp": "315", "fpr": "0,151%", "fp_usd": "US$ 136.189", "vn": "208.370", "vn_pct": "99,849%", "vn_usd": "US$ 11.742.621", "saldo": "US$ 21.045", "saldo_pos": true}, "test": {"vp": "1.607", "vp_pct": "54,55%", "vp_usd": "US$ 260.449", "fn": "1.339", "fnr": "45,45%", "fn_usd": "US$ 177.505", "fp": "275", "fpr": "0,131%", "fp_usd": "US$ 88.548", "vn": "209.837", "vn_pct": "99,869%", "vn_usd": "US$ 11.810.352", "saldo": "-US$ 5.605", "saldo_pos": false}}, {"rank": 2, "label": "#2 (0.0303 | ≥0 | ≥$10)", "expr": "mcc_fraud_rate_train >= 0.0303 AND tx_count_24h >= 0 AND amount >= 10", "n_mccs": 37, "val": {"vp": "1.468", "vp_pct": "54,88%", "vp_usd": "US$ 280.062", "fn": "1.207", "fnr": "45,12%", "fn_usd": "US$ 124.287", "fp": "315", "fpr": "0,151%", "fp_usd": "US$ 136.189", "vn": "208.370", "vn_pct": "99,849%", "vn_usd": "US$ 11.742.621", "saldo": "US$ 19.585", "saldo_pos": true}, "test": {"vp": "1.405", "vp_pct": "47,69%", "vp_usd": "US$ 259.663", "fn": "1.541", "fnr": "52,31%", "fn_usd": "US$ 178.291", "fp": "274", "fpr": "0,130%", "fp_usd": "US$ 88.539", "vn": "209.838", "vn_pct": "99,870%", "vn_usd": "US$ 11.810.361", "saldo": "-US$ 7.167", "saldo_pos": false}}, {"rank": 3, "label": "#3 (0.0303 | ≥0 | ≥$20)", "expr": "mcc_fraud_rate_train >= 0.0303 AND tx_count_24h >= 0 AND amount >= 20", "n_mccs": 37, "val": {"vp": "1.377", "vp_pct": "51,48%", "vp_usd": "US$ 278.740", "fn": "1.298", "fnr": "48,52%", "fn_usd": "US$ 125.609", "fp": "312", "fpr": "0,149%", "fp_usd": "US$ 136.148", "vn": "208.373", "vn_pct": "99,850%", "vn_usd": "US$ 11.742.662", "saldo": "US$ 16.983", "saldo_pos": true}, "test": {"vp": "1.318", "vp_pct": "44,74%", "vp_usd": "US$ 258.434", "fn": "1.628", "fnr": "55,26%", "fn_usd": "US$ 179.520", "fp": "267", "fpr": "0,127%", "fp_usd": "US$ 88.419", "vn": "209.845", "vn_pct": "99,873%", "vn_usd": "US$ 11.810.482", "saldo": "-US$ 9.505", "saldo_pos": false}}, {"rank": 4, "label": "#4 (0.0330 | ≥0 | ≥$0)", "expr": "mcc_fraud_rate_train >= 0.0330 AND tx_count_24h >= 0 AND amount >= 0", "n_mccs": 36, "val": {"vp": "1.655", "vp_pct": "61,87%", "vp_usd": "US$ 278.745", "fn": "1.020", "fnr": "38,13%", "fn_usd": "US$ 125.604", "fp": "315", "fpr": "0,151%", "fp_usd": "US$ 136.189", "vn": "208.370", "vn_pct": "99,849%", "vn_usd": "US$ 11.742.621", "saldo": "US$ 16.951", "saldo_pos": true}, "test": {"vp": "1.605", "vp_pct": "54,48%", "vp_usd": "US$ 260.435", "fn": "1.341", "fnr": "45,52%", "fn_usd": "US$ 177.519", "fp": "275", "fpr": "0,131%", "fp_usd": "US$ 88.548", "vn": "209.837", "vn_pct": "99,869%", "vn_usd": "US$ 11.810.352", "saldo": "-US$ 5.633", "saldo_pos": false}}, {"rank": 5, "label": "#5 (0.0330 | ≥0 | ≥$10)", "expr": "mcc_fraud_rate_train >= 0.0330 AND tx_count_24h >= 0 AND amount >= 10", "n_mccs": 36, "val": {"vp": "1.457", "vp_pct": "54,47%", "vp_usd": "US$ 278.015", "fn": "1.218", "fnr": "45,53%", "fn_usd": "US$ 126.334", "fp": "315", "fpr": "0,151%", "fp_usd": "US$ 136.189", "vn": "208.370", "vn_pct": "99,849%", "vn_usd": "US$ 11.742.621", "saldo": "US$ 15.491", "saldo_pos": true}, "test": {"vp": "1.404", "vp_pct": "47,66%", "vp_usd": "US$ 259.653", "fn": "1.542", "fnr": "52,34%", "fn_usd": "US$ 178.302", "fp": "274", "fpr": "0,130%", "fp_usd": "US$ 88.539", "vn": "209.838", "vn_pct": "99,870%", "vn_usd": "US$ 11.810.361", "saldo": "-US$ 7.188", "saldo_pos": false}}, {"rank": 6, "label": "#6 (0.0303 | ≥0 | ≥$30)", "expr": "mcc_fraud_rate_train >= 0.0303 AND tx_count_24h >= 0 AND amount >= 30", "n_mccs": 37, "val": {"vp": "1.312", "vp_pct": "49,05%", "vp_usd": "US$ 277.146", "fn": "1.363", "fnr": "50,95%", "fn_usd": "US$ 127.204", "fp": "305", "fpr": "0,146%", "fp_usd": "US$ 135.984", "vn": "208.380", "vn_pct": "99,854%", "vn_usd": "US$ 11.742.826", "saldo": "US$ 13.958", "saldo_pos": true}, "test": {"vp": "1.271", "vp_pct": "43,14%", "vp_usd": "US$ 257.258", "fn": "1.675", "fnr": "56,86%", "fn_usd": "US$ 180.696", "fp": "265", "fpr": "0,126%", "fp_usd": "US$ 88.374", "vn": "209.847", "vn_pct": "99,874%", "vn_usd": "US$ 11.810.526", "saldo": "-US$ 11.812", "saldo_pos": false}}, {"rank": 7, "label": "#7 (0.0330 | ≥0 | ≥$20)", "expr": "mcc_fraud_rate_train >= 0.0330 AND tx_count_24h >= 0 AND amount >= 20", "n_mccs": 36, "val": {"vp": "1.366", "vp_pct": "51,07%", "vp_usd": "US$ 276.693", "fn": "1.309", "fnr": "48,93%", "fn_usd": "US$ 127.656", "fp": "312", "fpr": "0,149%", "fp_usd": "US$ 136.148", "vn": "208.373", "vn_pct": "99,850%", "vn_usd": "US$ 11.742.662", "saldo": "US$ 12.889", "saldo_pos": true}, "test": {"vp": "1.318", "vp_pct": "44,74%", "vp_usd": "US$ 258.434", "fn": "1.628", "fnr": "55,26%", "fn_usd": "US$ 179.520", "fp": "267", "fpr": "0,127%", "fp_usd": "US$ 88.419", "vn": "209.845", "vn_pct": "99,873%", "vn_usd": "US$ 11.810.482", "saldo": "-US$ 9.505", "saldo_pos": false}}, {"rank": 8, "label": "#8 (0.0330 | ≥0 | ≥$30)", "expr": "mcc_fraud_rate_train >= 0.0330 AND tx_count_24h >= 0 AND amount >= 30", "n_mccs": 36, "val": {"vp": "1.301", "vp_pct": "48,64%", "vp_usd": "US$ 275.099", "fn": "1.374", "fnr": "51,36%", "fn_usd": "US$ 129.251", "fp": "305", "fpr": "0,146%", "fp_usd": "US$ 135.984", "vn": "208.380", "vn_pct": "99,854%", "vn_usd": "US$ 11.742.826", "saldo": "US$ 9.864", "saldo_pos": true}, "test": {"vp": "1.271", "vp_pct": "43,14%", "vp_usd": "US$ 257.258", "fn": "1.675", "fnr": "56,86%", "fn_usd": "US$ 180.696", "fp": "265", "fpr": "0,126%", "fp_usd": "US$ 88.374", "vn": "209.847", "vn_pct": "99,874%", "vn_usd": "US$ 11.810.526", "saldo": "-US$ 11.812", "saldo_pos": false}}, {"rank": 9, "label": "#9 (0.0303 | ≥0 | ≥$40)", "expr": "mcc_fraud_rate_train >= 0.0303 AND tx_count_24h >= 0 AND amount >= 40", "n_mccs": 37, "val": {"vp": "1.246", "vp_pct": "46,58%", "vp_usd": "US$ 274.847", "fn": "1.429", "fnr": "53,42%", "fn_usd": "US$ 129.502", "fp": "299", "fpr": "0,143%", "fp_usd": "US$ 135.750", "vn": "208.386", "vn_pct": "99,857%", "vn_usd": "US$ 11.743.060", "saldo": "US$ 9.595", "saldo_pos": true}, "test": {"vp": "1.225", "vp_pct": "41,58%", "vp_usd": "US$ 255.657", "fn": "1.721", "fnr": "58,42%", "fn_usd": "US$ 182.297", "fp": "260", "fpr": "0,124%", "fp_usd": "US$ 88.203", "vn": "209.852", "vn_pct": "99,876%", "vn_usd": "US$ 11.810.697", "saldo": "-US$ 14.843", "saldo_pos": false}}, {"rank": 10, "label": "#10 (0.0330 | ≥0 | ≥$40)", "expr": "mcc_fraud_rate_train >= 0.0330 AND tx_count_24h >= 0 AND amount >= 40", "n_mccs": 36, "val": {"vp": "1.235", "vp_pct": "46,17%", "vp_usd": "US$ 272.800", "fn": "1.440", "fnr": "53,83%", "fn_usd": "US$ 131.549", "fp": "299", "fpr": "0,143%", "fp_usd": "US$ 135.750", "vn": "208.386", "vn_pct": "99,857%", "vn_usd": "US$ 11.743.060", "saldo": "US$ 5.501", "saldo_pos": true}, "test": {"vp": "1.225", "vp_pct": "41,58%", "vp_usd": "US$ 255.657", "fn": "1.721", "fnr": "58,42%", "fn_usd": "US$ 182.297", "fp": "260", "fpr": "0,124%", "fp_usd": "US$ 88.203", "vn": "209.852", "vn_pct": "99,876%", "vn_usd": "US$ 11.810.697", "saldo": "-US$ 14.843", "saldo_pos": false}}], "strict3d": [{"rank": 1, "label": "#1 (0.0303 | ≥1 | ≥$10)", "expr": "mcc_fraud_rate_train >= 0.0303 AND tx_count_24h >= 1 AND amount >= 10", "n_mccs": 37, "val": {"vp": "1.307", "vp_pct": "48,86%", "vp_usd": "US$ 250.937", "fn": "1.368", "fnr": "51,14%", "fn_usd": "US$ 153.412", "fp": "227", "fpr": "0,109%", "fp_usd": "US$ 94.432", "vn": "208.458", "vn_pct": "99,891%", "vn_usd": "US$ 11.784.378", "saldo": "US$ 3.093", "saldo_pos": true}, "test": {"vp": "1.190", "vp_pct": "40,39%", "vp_usd": "US$ 218.983", "fn": "1.756", "fnr": "59,61%", "fn_usd": "US$ 218.972", "fp": "179", "fpr": "0,085%", "fp_usd": "US$ 53.318", "vn": "209.933", "vn_pct": "99,915%", "vn_usd": "US$ 11.845.582", "saldo": "-US$ 53.307", "saldo_pos": false}}, {"rank": 2, "label": "#2 (0.0303 | ≥1 | ≥$20)", "expr": "mcc_fraud_rate_train >= 0.0303 AND tx_count_24h >= 1 AND amount >= 20", "n_mccs": 37, "val": {"vp": "1.223", "vp_pct": "45,72%", "vp_usd": "US$ 249.726", "fn": "1.452", "fnr": "54,28%", "fn_usd": "US$ 154.623", "fp": "225", "fpr": "0,108%", "fp_usd": "US$ 94.408", "vn": "208.460", "vn_pct": "99,892%", "vn_usd": "US$ 11.784.402", "saldo": "US$ 695", "saldo_pos": true}, "test": {"vp": "1.120", "vp_pct": "38,02%", "vp_usd": "US$ 217.986", "fn": "1.826", "fnr": "61,98%", "fn_usd": "US$ 219.968", "fp": "175", "fpr": "0,083%", "fp_usd": "US$ 53.243", "vn": "209.937", "vn_pct": "99,917%", "vn_usd": "US$ 11.845.657", "saldo": "-US$ 55.226", "saldo_pos": false}}, {"rank": 3, "label": "#3 (0.0330 | ≥1 | ≥$10)", "expr": "mcc_fraud_rate_train >= 0.0330 AND tx_count_24h >= 1 AND amount >= 10", "n_mccs": 36, "val": {"vp": "1.298", "vp_pct": "48,52%", "vp_usd": "US$ 249.531", "fn": "1.377", "fnr": "51,48%", "fn_usd": "US$ 154.819", "fp": "227", "fpr": "0,109%", "fp_usd": "US$ 94.432", "vn": "208.458", "vn_pct": "99,891%", "vn_usd": "US$ 11.784.378", "saldo": "US$ 280", "saldo_pos": true}, "test": {"vp": "1.189", "vp_pct": "40,36%", "vp_usd": "US$ 218.972", "fn": "1.757", "fnr": "59,64%", "fn_usd": "US$ 218.982", "fp": "179", "fpr": "0,085%", "fp_usd": "US$ 53.318", "vn": "209.933", "vn_pct": "99,915%", "vn_usd": "US$ 11.845.582", "saldo": "-US$ 53.328", "saldo_pos": false}}, {"rank": 4, "label": "#4 (0.0303 | ≥1 | ≥$30)", "expr": "mcc_fraud_rate_train >= 0.0303 AND tx_count_24h >= 1 AND amount >= 30", "n_mccs": 37, "val": {"vp": "1.168", "vp_pct": "43,66%", "vp_usd": "US$ 248.376", "fn": "1.507", "fnr": "56,34%", "fn_usd": "US$ 155.973", "fp": "218", "fpr": "0,104%", "fp_usd": "US$ 94.243", "vn": "208.467", "vn_pct": "99,896%", "vn_usd": "US$ 11.784.567", "saldo": "-US$ 1.841", "saldo_pos": false}, "test": {"vp": "1.083", "vp_pct": "36,76%", "vp_usd": "US$ 217.061", "fn": "1.863", "fnr": "63,24%", "fn_usd": "US$ 220.893", "fp": "174", "fpr": "0,083%", "fp_usd": "US$ 53.221", "vn": "209.938", "vn_pct": "99,917%", "vn_usd": "US$ 11.845.680", "saldo": "-US$ 57.052", "saldo_pos": false}}, {"rank": 5, "label": "#5 (0.0330 | ≥1 | ≥$20)", "expr": "mcc_fraud_rate_train >= 0.0330 AND tx_count_24h >= 1 AND amount >= 20", "n_mccs": 36, "val": {"vp": "1.214", "vp_pct": "45,38%", "vp_usd": "US$ 248.319", "fn": "1.461", "fnr": "54,62%", "fn_usd": "US$ 156.030", "fp": "225", "fpr": "0,108%", "fp_usd": "US$ 94.408", "vn": "208.460", "vn_pct": "99,892%", "vn_usd": "US$ 11.784.402", "saldo": "-US$ 2.119", "saldo_pos": false}, "test": {"vp": "1.120", "vp_pct": "38,02%", "vp_usd": "US$ 217.986", "fn": "1.826", "fnr": "61,98%", "fn_usd": "US$ 219.968", "fp": "175", "fpr": "0,083%", "fp_usd": "US$ 53.243", "vn": "209.937", "vn_pct": "99,917%", "vn_usd": "US$ 11.845.657", "saldo": "-US$ 55.226", "saldo_pos": false}}, {"rank": 6, "label": "#6 (0.0330 | ≥1 | ≥$30)", "expr": "mcc_fraud_rate_train >= 0.0330 AND tx_count_24h >= 1 AND amount >= 30", "n_mccs": 36, "val": {"vp": "1.159", "vp_pct": "43,33%", "vp_usd": "US$ 246.969", "fn": "1.516", "fnr": "56,67%", "fn_usd": "US$ 157.380", "fp": "218", "fpr": "0,104%", "fp_usd": "US$ 94.243", "vn": "208.467", "vn_pct": "99,896%", "vn_usd": "US$ 11.784.567", "saldo": "-US$ 4.654", "saldo_pos": false}, "test": {"vp": "1.083", "vp_pct": "36,76%", "vp_usd": "US$ 217.061", "fn": "1.863", "fnr": "63,24%", "fn_usd": "US$ 220.893", "fp": "174", "fpr": "0,083%", "fp_usd": "US$ 53.221", "vn": "209.938", "vn_pct": "99,917%", "vn_usd": "US$ 11.845.680", "saldo": "-US$ 57.052", "saldo_pos": false}}, {"rank": 7, "label": "#7 (0.0303 | ≥1 | ≥$40)", "expr": "mcc_fraud_rate_train >= 0.0303 AND tx_count_24h >= 1 AND amount >= 40", "n_mccs": 37, "val": {"vp": "1.106", "vp_pct": "41,35%", "vp_usd": "US$ 246.210", "fn": "1.569", "fnr": "58,65%", "fn_usd": "US$ 158.139", "fp": "213", "fpr": "0,102%", "fp_usd": "US$ 94.048", "vn": "208.472", "vn_pct": "99,898%", "vn_usd": "US$ 11.784.762", "saldo": "-US$ 5.978", "saldo_pos": false}, "test": {"vp": "1.042", "vp_pct": "35,37%", "vp_usd": "US$ 215.639", "fn": "1.904", "fnr": "64,63%", "fn_usd": "US$ 222.315", "fp": "170", "fpr": "0,081%", "fp_usd": "US$ 53.084", "vn": "209.942", "vn_pct": "99,919%", "vn_usd": "US$ 11.845.816", "saldo": "-US$ 59.760", "saldo_pos": false}}, {"rank": 8, "label": "#8 (0.0330 | ≥1 | ≥$40)", "expr": "mcc_fraud_rate_train >= 0.0330 AND tx_count_24h >= 1 AND amount >= 40", "n_mccs": 36, "val": {"vp": "1.097", "vp_pct": "41,01%", "vp_usd": "US$ 244.803", "fn": "1.578", "fnr": "58,99%", "fn_usd": "US$ 159.546", "fp": "213", "fpr": "0,102%", "fp_usd": "US$ 94.048", "vn": "208.472", "vn_pct": "99,898%", "vn_usd": "US$ 11.784.762", "saldo": "-US$ 8.791", "saldo_pos": false}, "test": {"vp": "1.042", "vp_pct": "35,37%", "vp_usd": "US$ 215.639", "fn": "1.904", "fnr": "64,63%", "fn_usd": "US$ 222.315", "fp": "170", "fpr": "0,081%", "fp_usd": "US$ 53.084", "vn": "209.942", "vn_pct": "99,919%", "vn_usd": "US$ 11.845.816", "saldo": "-US$ 59.760", "saldo_pos": false}}, {"rank": 9, "label": "#9 (0.0303 | ≥1 | ≥$50)", "expr": "mcc_fraud_rate_train >= 0.0303 AND tx_count_24h >= 1 AND amount >= 50", "n_mccs": 37, "val": {"vp": "1.049", "vp_pct": "39,21%", "vp_usd": "US$ 243.642", "fn": "1.626", "fnr": "60,79%", "fn_usd": "US$ 160.708", "fp": "210", "fpr": "0,101%", "fp_usd": "US$ 93.913", "vn": "208.475", "vn_pct": "99,899%", "vn_usd": "US$ 11.784.897", "saldo": "-US$ 10.979", "saldo_pos": false}, "test": {"vp": "983", "vp_pct": "33,37%", "vp_usd": "US$ 212.968", "fn": "1.963", "fnr": "66,63%", "fn_usd": "US$ 224.986", "fp": "163", "fpr": "0,078%", "fp_usd": "US$ 52.771", "vn": "209.949", "vn_pct": "99,922%", "vn_usd": "US$ 11.846.129", "saldo": "-US$ 64.790", "saldo_pos": false}}, {"rank": 10, "label": "#10 (0.0330 | ≥1 | ≥$50)", "expr": "mcc_fraud_rate_train >= 0.0330 AND tx_count_24h >= 1 AND amount >= 50", "n_mccs": 36, "val": {"vp": "1.040", "vp_pct": "38,88%", "vp_usd": "US$ 242.235", "fn": "1.635", "fnr": "61,12%", "fn_usd": "US$ 162.114", "fp": "210", "fpr": "0,101%", "fp_usd": "US$ 93.913", "vn": "208.475", "vn_pct": "99,899%", "vn_usd": "US$ 11.784.897", "saldo": "-US$ 13.792", "saldo_pos": false}, "test": {"vp": "983", "vp_pct": "33,37%", "vp_usd": "US$ 212.968", "fn": "1.963", "fnr": "66,63%", "fn_usd": "US$ 224.986", "fp": "163", "fpr": "0,078%", "fp_usd": "US$ 52.771", "vn": "209.949", "vn_pct": "99,922%", "vn_usd": "US$ 11.846.129", "saldo": "-US$ 64.790", "saldo_pos": false}}]};
+
+    function buildMatrixCard(title, m) {
+      const saldoClass = m.saldo_pos ? 'num-pos' : 'num-neg';
+      return `
+        <div class="cm-box">
+          <h3>${title} · Saldo = <span class="${saldoClass}">${m.saldo}</span></h3>
+          <div class="cm-grid">
+            <div class="cm-head">Real \ Previsto</div>
+            <div class="cm-head">Bloqueia (Alerta)</div>
+            <div class="cm-head">Aprova</div>
+
+            <div class="cm-head">Fraude (1)</div>
+            <div class="cm-cell cm-vp">
+              <div class="cm-title">VP · Verdadeiro Positivo</div>
+              <div class="cm-num">${m.vp}</div>
+              <div class="cm-usd">${m.vp_usd}</div>
+              <div class="cm-meta">${m.vp_pct} das fraudes</div>
+            </div>
+            <div class="cm-cell cm-fn">
+              <div class="cm-title">FN · Falso Negativo</div>
+              <div class="cm-num">${m.fn}</div>
+              <div class="cm-usd">${m.fn_usd}</div>
+              <div class="cm-meta">FNR ${m.fnr}</div>
+            </div>
+
+            <div class="cm-head">Legítima (0)</div>
+            <div class="cm-cell cm-fp">
+              <div class="cm-title">FP · Falso Positivo</div>
+              <div class="cm-num">${m.fp}</div>
+              <div class="cm-usd">${m.fp_usd}</div>
+              <div class="cm-meta">FPR ${m.fpr}</div>
+            </div>
+            <div class="cm-cell cm-vn">
+              <div class="cm-title">VN · Verdadeiro Negativo</div>
+              <div class="cm-num">${m.vn}</div>
+              <div class="cm-usd">${m.vn_usd}</div>
+              <div class="cm-meta">${m.vn_pct} aprovadas</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMatrix(tabKey, idx) {
+      const item = MATRIX_DATA[tabKey][Number(idx)];
+      document.getElementById('expr-' + tabKey).textContent = item.expr + ' (' + item.n_mccs + ' MCCs)';
+      document.getElementById('cm-container-' + tabKey).innerHTML =
+        buildMatrixCard('Validação (2015)', item.val) +
+        buildMatrixCard('Teste Out-of-Time (2016)', item.test);
+    }
+
+    function switchTab(panelId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const panel = document.getElementById(panelId);
+      panel.classList.add('active');
+      btn.classList.add('active');
+      requestAnimationFrame(() => {
+        panel.querySelectorAll('.plotly-graph-div').forEach(gd => {
+          if (window.Plotly && window.Plotly.Plots) {
+            window.Plotly.Plots.resize(gd);
+          }
+        });
+        window.dispatchEvent(new Event('resize'));
+      });
+    }
+
+    Object.keys(MATRIX_DATA).forEach(k => renderMatrix(k, 0));
+  </script>
+</body>
+</html>
