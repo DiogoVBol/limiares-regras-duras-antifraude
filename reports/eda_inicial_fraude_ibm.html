@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EDA Inicial · Prevenção a Fraudes (Base IBM)</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-600: #475569;
+      --slate-400: #94a3b8;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --red: #dc2626;
+      --amber: #d97706;
+      --emerald: #059669;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--slate-800);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      padding: 28px 32px 20px;
+      border-bottom: 3px solid var(--blue);
+    }
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.25);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 32px;
+    }
+    .nav-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      text-decoration: none;
+      color: var(--slate-600);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+    .nav-link:hover {
+      background: #eff6ff;
+      color: var(--blue);
+    }
+    main {
+      max-width: 1380px;
+      margin: 24px auto 48px;
+      padding: 0 24px;
+    }
+    section {
+      margin-bottom: 36px;
+      scroll-margin-top: 64px;
+    }
+    .section-header {
+      margin-bottom: 14px;
+    }
+    .section-header h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      color: var(--slate-900);
+    }
+    .section-header p {
+      margin: 0;
+      color: var(--slate-600);
+      font-size: 14px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-card.accent-red { border-top: 3px solid var(--red); }
+    .kpi-card.accent-blue { border-top: 3px solid var(--blue); }
+    .kpi-card.accent-amber { border-top: 3px solid var(--amber); }
+    .kpi-card.accent-green { border-top: 3px solid var(--emerald); }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-600);
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 4px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--slate-600);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .diag-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .diag-box.warn { border-left-color: var(--amber); }
+    .diag-box.ok { border-left-color: var(--emerald); }
+    .diag-box h4 { margin: 0 0 6px; font-size: 14px; color: var(--slate-900); }
+    .diag-box p { margin: 0; font-size: 13px; color: var(--slate-600); }
+    .tab-buttons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--slate-600);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--slate-900);
+      color: #ffffff;
+      border-color: var(--slate-900);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--slate-600);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:hover td { background: #f8fafc; }
+    code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #0f172a;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-ok { background: #dcfce7; color: #166534; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
+    .rule-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #ffffff;
+    }
+    .rule-item h4 { margin: 0 0 6px; font-size: 15px; color: var(--slate-900); }
+    .rule-item p { margin: 4px 0; font-size: 13px; color: var(--slate-600); }
+    .leak-item {
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--red);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fffafa;
+    }
+    .leak-item h4 { margin: 0 0 6px; font-size: 14px; color: #991b1b; }
+    .leak-item p { margin: 0; font-size: 13px; color: #7f1d1d; }
+    .window-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .window-box h3 { margin: 0 0 10px; font-size: 17px; color: #1e3a8a; }
+    .window-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .window-step {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    footer {
+      text-align: center;
+      color: var(--slate-400);
+      font-size: 12px;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="badge">FASE 1 · EXPLORAÇÃO DA BASE TRANSACIONAL</div>
+      <h1>Antifraude IBM Credit Card Transactions — Visão Inicial</h1>
+      <p class="subtitle">Raio-X estrutural, dinâmica temporal e mapeamento de sinais para desenho de Regras Duras vs Modelos de ML</p>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-inner">
+      <a class="nav-link" href="#kpis">Resumo Executivo</a>
+      <a class="nav-link" href="#qualidade">1. Estrutura & Qualidade</a>
+      <a class="nav-link" href="#temporal">2. Dinâmica Temporal</a>
+      <a class="nav-link" href="#sinais">3. Onde Mora a Fraude</a>
+      <a class="nav-link" href="#perfil">4. Clientes & Cartões</a>
+      <a class="nav-link" href="#estrategia">5. Diagnóstico Regras vs ML</a>
+    </div>
+  </nav>
+
+  <main>
+    <section id="kpis">
+      <div class="kpi-grid">
+        <div class="kpi-card accent-blue">
+          <div class="kpi-label">Total de Transações</div>
+          <div class="kpi-value">24.386.900</div>
+          <div class="kpi-sub">2.000 clientes · 6.139 cartões</div>
+        </div>
+        <div class="kpi-card accent-red">
+          <div class="kpi-label">Fraudes Confirmadas</div>
+          <div class="kpi-value">29.757</div>
+          <div class="kpi-sub">Taxa: 0,122% (12,2 bps)</div>
+        </div>
+        <div class="kpi-card accent-green">
+          <div class="kpi-label">Volume Financeiro (Compras)</div>
+          <div class="kpi-value">US$ 1,19 bi</div>
+          <div class="kpi-sub">Estornos separados: -US$ 127,02 mi</div>
+        </div>
+        <div class="kpi-card accent-red">
+          <div class="kpi-label">Exposição Financeira (Fraudes)</div>
+          <div class="kpi-value">US$ 3,55 mi</div>
+          <div class="kpi-sub">0,298% do volume positivo (29,8 bps)</div>
+        </div>
+        <div class="kpi-card accent-amber">
+          <div class="kpi-label">Ticket Médio (Compras &gt; 0)</div>
+          <div class="kpi-value">US$ 123,98 <span style="font-size:13px;font-weight:500;color:#64748b">fraude</span></div>
+          <div class="kpi-sub">Legítima: US$ 51,42 · Mediana: US$ 75,48 vs US$ 33,15</div>
+        </div>
+        <div class="kpi-card accent-blue">
+          <div class="kpi-label">Janela Completa da Base</div>
+          <div class="kpi-value" style="font-size:18px;">1991-01-02 a 2020-02-28</div>
+          <div class="kpi-sub">Timestamps contínuos minuto a minuto</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="qualidade">
+      <div class="section-header">
+        <h2>1. Raio-X Estrutural & Qualidade dos Dados</h2>
+        <p>Integridade relacional entre transações, cartões e clientes, nulos estruturais e comportamento de estornos.</p>
+      </div>
+
+      <div class="diag-grid">
+        <div class="diag-box ok">
+          <h4>Integridade de Joins (100%)</h4>
+          <p>Cobertura <code>transactions → users</code>: <strong>100,00%</strong>. Cobertura <code>transactions → cards</code>: <strong>100,00%</strong> sobre 24.386.900 registros.</p>
+        </div>
+        <div class="diag-box warn">
+          <h4>Estornos / Valores Negativos (amount &lt; 0)</h4>
+          <p>Há <strong>1.244.683</strong> registros negativos (total -US$ 127,02 mi), sendo <strong>1.125</strong> marcados como fraude (-US$ 316,8 mil). Devem ser tratados à parte no pipeline.</p>
+        </div>
+        <div class="diag-box">
+          <h4>Nulos Estruturais em Compras Online</h4>
+          <p>Das <strong>2.720.821</strong> transações com <code>merchant_city = 'ONLINE'</code>, <strong>100,00%</strong> não possuem estado e <strong>100,00%</strong> não possuem CEP — comportamento esperado de e-commerce.</p>
+        </div>
+        <div class="diag-box">
+          <h4>Cartão na Dark Web (<code>card_on_dark_web</code>)</h4>
+          <p><strong>No</strong>: 6.146 cartões / 24.386.900 tx (0,122% fraude)</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tab-buttons">
+          <button class="tab-btn active" onclick="showTab('tab-tx', this)">transactions.parquet (17 colunas)</button>
+          <button class="tab-btn" onclick="showTab('tab-cards', this)">cards.parquet (11 colunas)</button>
+          <button class="tab-btn" onclick="showTab('tab-users', this)">users.parquet (17 colunas)</button>
+        </div>
+
+        <div id="tab-tx" class="tab-panel active">
+          <table>
+            <thead><tr><th>Coluna</th><th>Tipo</th><th>Nulos</th><th>% Nulos</th><th>Cardinalidade (aprox.)</th></tr></thead>
+            <tbody>
+              
+              <tr>
+                <td><code>user_id</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>2.034</td>
+              </tr>
+              
+              <tr>
+                <td><code>card_id</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>9</td>
+              </tr>
+              
+              <tr>
+                <td><code>year</code></td>
+                <td>SMALLINT</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>30</td>
+              </tr>
+              
+              <tr>
+                <td><code>month</code></td>
+                <td>TINYINT</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>12</td>
+              </tr>
+              
+              <tr>
+                <td><code>day</code></td>
+                <td>TINYINT</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>31</td>
+              </tr>
+              
+              <tr>
+                <td><code>hour</code></td>
+                <td>TINYINT</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>24</td>
+              </tr>
+              
+              <tr>
+                <td><code>minute</code></td>
+                <td>TINYINT</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>60</td>
+              </tr>
+              
+              <tr>
+                <td><code>tx_timestamp</code></td>
+                <td>TIMESTAMP</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>7.679.099</td>
+              </tr>
+              
+              <tr>
+                <td><code>amount</code></td>
+                <td>DOUBLE</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>100.317</td>
+              </tr>
+              
+              <tr>
+                <td><code>use_chip</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>3</td>
+              </tr>
+              
+              <tr>
+                <td><code>merchant_name</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>101.410</td>
+              </tr>
+              
+              <tr>
+                <td><code>merchant_city</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>13.441</td>
+              </tr>
+              
+              <tr>
+                <td><code>merchant_state</code></td>
+                <td>VARCHAR</td>
+                <td>2.720.821</td>
+                <td><span class="pill pill-warn">11,16%</span></td>
+                <td>216</td>
+              </tr>
+              
+              <tr>
+                <td><code>zip</code></td>
+                <td>VARCHAR</td>
+                <td>2.878.135</td>
+                <td><span class="pill pill-warn">11,80%</span></td>
+                <td>28.252</td>
+              </tr>
+              
+              <tr>
+                <td><code>mcc</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>111</td>
+              </tr>
+              
+              <tr>
+                <td><code>errors</code></td>
+                <td>VARCHAR</td>
+                <td>23.998.469</td>
+                <td><span class="pill pill-warn">98,41%</span></td>
+                <td>23</td>
+              </tr>
+              
+              <tr>
+                <td><code>is_fraud</code></td>
+                <td>TINYINT</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>2</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+
+        <div id="tab-cards" class="tab-panel">
+          <table>
+            <thead><tr><th>Coluna</th><th>Tipo</th><th>Nulos</th><th>% Nulos</th><th>Cardinalidade</th></tr></thead>
+            <tbody>
+              
+              <tr>
+                <td><code>user_id</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>2.000</td>
+              </tr>
+              
+              <tr>
+                <td><code>card_id</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>9</td>
+              </tr>
+              
+              <tr>
+                <td><code>card_brand</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>4</td>
+              </tr>
+              
+              <tr>
+                <td><code>card_type</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>3</td>
+              </tr>
+              
+              <tr>
+                <td><code>has_chip</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>2</td>
+              </tr>
+              
+              <tr>
+                <td><code>cards_issued</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>3</td>
+              </tr>
+              
+              <tr>
+                <td><code>credit_limit</code></td>
+                <td>DOUBLE</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>3.654</td>
+              </tr>
+              
+              <tr>
+                <td><code>acct_open_date</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>303</td>
+              </tr>
+              
+              <tr>
+                <td><code>expires</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>259</td>
+              </tr>
+              
+              <tr>
+                <td><code>year_pin_last_changed</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>19</td>
+              </tr>
+              
+              <tr>
+                <td><code>card_on_dark_web</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>1</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+
+        <div id="tab-users" class="tab-panel">
+          <table>
+            <thead><tr><th>Coluna</th><th>Tipo</th><th>Nulos</th><th>% Nulos</th><th>Cardinalidade</th></tr></thead>
+            <tbody>
+              
+              <tr>
+                <td><code>user_id</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>2.000</td>
+              </tr>
+              
+              <tr>
+                <td><code>person</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>1.993</td>
+              </tr>
+              
+              <tr>
+                <td><code>current_age</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>80</td>
+              </tr>
+              
+              <tr>
+                <td><code>retirement_age</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>29</td>
+              </tr>
+              
+              <tr>
+                <td><code>birth_year</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>80</td>
+              </tr>
+              
+              <tr>
+                <td><code>birth_month</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>12</td>
+              </tr>
+              
+              <tr>
+                <td><code>gender</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>2</td>
+              </tr>
+              
+              <tr>
+                <td><code>city</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>1.286</td>
+              </tr>
+              
+              <tr>
+                <td><code>state</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>51</td>
+              </tr>
+              
+              <tr>
+                <td><code>zipcode</code></td>
+                <td>VARCHAR</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>1.815</td>
+              </tr>
+              
+              <tr>
+                <td><code>latitude</code></td>
+                <td>DOUBLE</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>989</td>
+              </tr>
+              
+              <tr>
+                <td><code>longitude</code></td>
+                <td>DOUBLE</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>1.224</td>
+              </tr>
+              
+              <tr>
+                <td><code>per_capita_income</code></td>
+                <td>DOUBLE</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>1.754</td>
+              </tr>
+              
+              <tr>
+                <td><code>yearly_income</code></td>
+                <td>DOUBLE</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>1.948</td>
+              </tr>
+              
+              <tr>
+                <td><code>total_debt</code></td>
+                <td>DOUBLE</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>1.880</td>
+              </tr>
+              
+              <tr>
+                <td><code>fico_score</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>321</td>
+              </tr>
+              
+              <tr>
+                <td><code>num_credit_cards</code></td>
+                <td>INTEGER</td>
+                <td>0</td>
+                <td><span class="pill pill-ok">0,00%</span></td>
+                <td>9</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="temporal">
+      <div class="section-header">
+        <h2>2. Dinâmica Temporal & Escolha da Janela</h2>
+        <p>Evolução histórica para decidir o recorte temporal de trabalho e a separação Out-of-Time.</p>
+      </div>
+      <div class="card"><div style="height:380px; width:100%;">                            <div id="chart_annual" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_annual")) {                    Plotly.newPlot(                        "chart_annual",                        [{"hovertemplate":"Ano %{x}\u003cbr\u003eTransa\u00e7\u00f5es: %{y:,}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#3b82f6"},"name":"Transa\u00e7\u00f5es","opacity":0.82,"x":[1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020],"y":[1585,5134,8378,14316,20928,29945,49753,78345,118250,177729,257998,350732,466408,597003,746653,908793,1064483,1223460,1355434,1491225,1570551,1610829,1650917,1672343,1701371,1708924,1723360,1721615,1723938,336500],"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"Ano %{x}\u003cbr\u003eTaxa de Fraude: %{y:.3f}%\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#ef4444","width":3},"marker":{"size":7},"mode":"lines+markers","name":"Taxa de Fraude (%)","x":[1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020],"y":[0.0,0.0,0.0,0.0,0.0,0.03339455668725998,0.06431772958414568,0.04084498053481397,0.02029598308668076,0.09621389868845265,0.13721036597182923,0.03963139947310197,0.06667981681274764,0.10385207444518704,0.030670204231416736,0.12302031375681811,0.17670549928932636,0.3032383567913949,0.08410590261126695,0.2571711177052423,0.0035019556830691904,0.0827524212688001,0.12223509722172586,0.06290575557765363,0.19284447660151724,0.20943002731543356,0.01479667626032866,0.14468972447382256,0.12106003812202062,0.0],"type":"scatter","xaxis":"x","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.94]},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Qtd. Transa\u00e7\u00f5es"}},"yaxis2":{"anchor":"x","overlaying":"y","side":"right","title":{"text":"Taxa de Fraude (%)"},"ticksuffix":"%"},"margin":{"l":55,"r":35,"t":45,"b":48},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"legend":{"orientation":"h","y":1.12},"height":380,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)","title":{"text":"Volume Anual de Transa\u00e7\u00f5es vs Taxa de Fraude (%)"}},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div></div>
+      <div class="card"><div style="height:410px; width:100%;">                            <div id="chart_monthly" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_monthly")) {                    Plotly.newPlot(                        "chart_monthly",                        [{"hovertemplate":"%{x}\u003cbr\u003eFraudes: %{y:,}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#f97316"},"name":"Qtd. Fraudes","opacity":0.8,"x":["2015-01","2015-02","2015-03","2015-04","2015-05","2015-06","2015-07","2015-08","2015-09","2015-10","2015-11","2015-12","2016-01","2016-02","2016-03","2016-04","2016-05","2016-06","2016-07","2016-08","2016-09","2016-10","2016-11","2016-12","2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07","2018-08","2018-09","2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02"],"y":[0,0,15,349,283,271,416,358,277,317,353,642,459,285,319,312,327,264,264,316,322,231,306,174,0,0,0,0,0,0,0,0,0,0,58,197,145,183,229,269,167,154,156,216,262,181,300,229,203,156,215,218,260,215,156,247,142,275,0,0,0,0],"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"%{x}\u003cbr\u003eTaxa: %{y:.3f}%\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#dc2626","width":2.5},"marker":{"size":5},"mode":"lines+markers","name":"Taxa de Fraude (%)","x":["2015-01","2015-02","2015-03","2015-04","2015-05","2015-06","2015-07","2015-08","2015-09","2015-10","2015-11","2015-12","2016-01","2016-02","2016-03","2016-04","2016-05","2016-06","2016-07","2016-08","2016-09","2016-10","2016-11","2016-12","2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07","2018-08","2018-09","2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02"],"y":[0.0,0.0,0.010395226511985696,0.2510303753947075,0.1961355067642493,0.19283589736291573,0.2865230837046884,0.246908471443449,0.19769616169690396,0.21998001443401988,0.25144778362668907,0.4387433624689907,0.316468787490175,0.21746594941055283,0.22047897155890384,0.22425392444367775,0.2248488974152691,0.1865328905532396,0.18184322909491665,0.21740177361320373,0.22990803678528587,0.15913255535195162,0.2164624656914066,0.12004801920768307,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0408019697502638,0.1347109868092643,0.09907281510279659,0.13940095676285078,0.15655764602931524,0.18985376319801253,0.11482556140761012,0.10858299195498741,0.10638442968398369,0.14695577039521576,0.18508445361232578,0.12442171399503688,0.2115014487849242,0.15656727948968638,0.13894878060466676,0.11809056638052413,0.14605779812774283,0.15416274777418693,0.1785125782708997,0.1509842063497637,0.10641273132831738,0.16786847810573674,0.10018060729201941,0.1895584322483698,0.0,0.0,0.0,0.0],"type":"scatter","xaxis":"x","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.94],"rangeslider":{"visible":true},"type":"category"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Qtd. Fraudes"}},"yaxis2":{"anchor":"x","overlaying":"y","side":"right","title":{"text":"Taxa de Fraude (%)"},"ticksuffix":"%"},"margin":{"l":55,"r":45,"t":55,"b":40},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"legend":{"orientation":"h","y":1.13},"height":410,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)","title":{"text":"S\u00e9rie Mensal de Fraudes (2015\u20132020)"}},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div></div>
+    </section>
+
+    <section id="sinais">
+      <div class="section-header">
+        <h2>3. Onde Mora a Fraude (Insumo Direto para Regras Duras)</h2>
+        <p>Distribuição de risco por canal, ticket, horário, geografia, código MCC e ocorrências de erro.</p>
+      </div>
+      <div class="card"><div style="height:380px; width:100%;">                            <div id="chart_channel" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_channel")) {                    Plotly.newPlot(                        "chart_channel",                        [{"marker":{"color":"#64748b"},"name":"% das Transa\u00e7\u00f5es","x":["Swipe Transaction","Chip Transaction","Online Transaction"],"y":[63.091586056448335,25.782686606333726,11.125727337217931],"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#ef4444"},"name":"% das Fraudes","x":["Swipe Transaction","Chip Transaction","Online Transaction"],"y":[22.085559700238598,16.25163826998689,61.66280202977451],"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#0f172a"},"name":"Taxa de Fraude (%)","showlegend":false,"text":["0.043%","0.077%","0.676%"],"textposition":"outside","x":["Swipe Transaction","Chip Transaction","Online Transaction"],"y":[0.042713928081236016,0.0769133141145474,0.676281318875727],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.45]},"yaxis":{"anchor":"x","domain":[0.0,1.0],"ticksuffix":"%"},"xaxis2":{"anchor":"y2","domain":[0.55,1.0]},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"ticksuffix":"%"},"annotations":[{"font":{"size":16},"showarrow":false,"text":"Participa\u00e7\u00e3o: Volume vs Fraudes (%)","x":0.225,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Taxa de Fraude por Canal (%)","x":0.775,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":55,"r":35,"t":45,"b":48},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"legend":{"orientation":"h","y":1.15},"height":380,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)","barmode":"group"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div></div>
+      <div class="card"><div style="height:400px; width:100%;">                            <div id="chart_amount" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_amount")) {                    Plotly.newPlot(                        "chart_amount",                        [{"hovertemplate":"%{x}\u003cbr\u003eVolume Fraudado: US$ %{y:,.0f}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#0ea5e9"},"name":"Volume Fraudado (US$)","opacity":0.8,"x":["\u003c US$ 0 (Estorno)","US$ 0 - 10","US$ 10 - 50","US$ 50 - 100","US$ 100 - 250","US$ 250 - 500","US$ 500 - 1.000","\u003e US$ 1.000"],"y":[316755.0,17249.930000000004,178166.17999999996,464802.77999999997,1235853.1100000003,981576.4600000003,371409.49999999994,299035.67],"type":"bar","xaxis":"x","yaxis":"y"},{"line":{"color":"#dc2626","width":3},"marker":{"size":8},"mode":"lines+markers+text","name":"Taxa de Fraude (%)","text":["0.09%","0.09%","0.07%","0.11%","0.31%","0.94%","0.90%","1.07%"],"textposition":"top center","x":["\u003c US$ 0 (Estorno)","US$ 0 - 10","US$ 10 - 50","US$ 50 - 100","US$ 100 - 250","US$ 250 - 500","US$ 500 - 1.000","\u003e US$ 1.000"],"y":[0.0903844593362326,0.08737482933246557,0.06639361164290432,0.11456238225684617,0.31164460992535603,0.9429962914375937,0.8983609690830028,1.0738016136687234],"type":"scatter","xaxis":"x","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.94]},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Volume Fraudado (US$)"}},"yaxis2":{"anchor":"x","overlaying":"y","side":"right","title":{"text":"Taxa de Fraude (%)"},"ticksuffix":"%"},"margin":{"l":55,"r":35,"t":45,"b":48},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"legend":{"orientation":"h","y":1.12},"height":400,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)","title":{"text":"Taxa de Fraude (%) e Volume Financeiro Fraudado por Faixa de Valor"}},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div></div>
+      <div class="card"><div style="height:360px; width:100%;">                            <div id="chart_heatmap" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_heatmap")) {                    Plotly.newPlot(                        "chart_heatmap",                        [{"colorbar":{"title":{"text":"Taxa (%)"}},"colorscale":[[0.0,"rgb(255,255,204)"],[0.125,"rgb(255,237,160)"],[0.25,"rgb(254,217,118)"],[0.375,"rgb(254,178,76)"],[0.5,"rgb(253,141,60)"],[0.625,"rgb(252,78,42)"],[0.75,"rgb(227,26,28)"],[0.875,"rgb(189,0,38)"],[1.0,"rgb(128,0,38)"]],"hoverinfo":"text","text":[["Seg 00h\u003cbr\u003eTaxa: 0.078%\u003cbr\u003eFraudes: 26","Seg 01h\u003cbr\u003eTaxa: 0.089%\u003cbr\u003eFraudes: 27","Seg 02h\u003cbr\u003eTaxa: 0.133%\u003cbr\u003eFraudes: 41","Seg 03h\u003cbr\u003eTaxa: 0.231%\u003cbr\u003eFraudes: 60","Seg 04h\u003cbr\u003eTaxa: 0.291%\u003cbr\u003eFraudes: 85","Seg 05h\u003cbr\u003eTaxa: 0.186%\u003cbr\u003eFraudes: 85","Seg 06h\u003cbr\u003eTaxa: 0.098%\u003cbr\u003eFraudes: 187","Seg 07h\u003cbr\u003eTaxa: 0.105%\u003cbr\u003eFraudes: 246","Seg 08h\u003cbr\u003eTaxa: 0.106%\u003cbr\u003eFraudes: 245","Seg 09h\u003cbr\u003eTaxa: 0.149%\u003cbr\u003eFraudes: 339","Seg 10h\u003cbr\u003eTaxa: 0.149%\u003cbr\u003eFraudes: 353","Seg 11h\u003cbr\u003eTaxa: 0.147%\u003cbr\u003eFraudes: 364","Seg 12h\u003cbr\u003eTaxa: 0.144%\u003cbr\u003eFraudes: 356","Seg 13h\u003cbr\u003eTaxa: 0.140%\u003cbr\u003eFraudes: 337","Seg 14h\u003cbr\u003eTaxa: 0.124%\u003cbr\u003eFraudes: 288","Seg 15h\u003cbr\u003eTaxa: 0.110%\u003cbr\u003eFraudes: 245","Seg 16h\u003cbr\u003eTaxa: 0.095%\u003cbr\u003eFraudes: 215","Seg 17h\u003cbr\u003eTaxa: 0.077%\u003cbr\u003eFraudes: 99","Seg 18h\u003cbr\u003eTaxa: 0.083%\u003cbr\u003eFraudes: 100","Seg 19h\u003cbr\u003eTaxa: 0.071%\u003cbr\u003eFraudes: 86","Seg 20h\u003cbr\u003eTaxa: 0.031%\u003cbr\u003eFraudes: 35","Seg 21h\u003cbr\u003eTaxa: 0.014%\u003cbr\u003eFraudes: 15","Seg 22h\u003cbr\u003eTaxa: 0.017%\u003cbr\u003eFraudes: 19","Seg 23h\u003cbr\u003eTaxa: 0.053%\u003cbr\u003eFraudes: 23"],["Ter 00h\u003cbr\u003eTaxa: 0.050%\u003cbr\u003eFraudes: 17","Ter 01h\u003cbr\u003eTaxa: 0.095%\u003cbr\u003eFraudes: 29","Ter 02h\u003cbr\u003eTaxa: 0.158%\u003cbr\u003eFraudes: 48","Ter 03h\u003cbr\u003eTaxa: 0.206%\u003cbr\u003eFraudes: 54","Ter 04h\u003cbr\u003eTaxa: 0.148%\u003cbr\u003eFraudes: 43","Ter 05h\u003cbr\u003eTaxa: 0.147%\u003cbr\u003eFraudes: 67","Ter 06h\u003cbr\u003eTaxa: 0.057%\u003cbr\u003eFraudes: 109","Ter 07h\u003cbr\u003eTaxa: 0.047%\u003cbr\u003eFraudes: 110","Ter 08h\u003cbr\u003eTaxa: 0.057%\u003cbr\u003eFraudes: 130","Ter 09h\u003cbr\u003eTaxa: 0.101%\u003cbr\u003eFraudes: 229","Ter 10h\u003cbr\u003eTaxa: 0.213%\u003cbr\u003eFraudes: 502","Ter 11h\u003cbr\u003eTaxa: 0.179%\u003cbr\u003eFraudes: 442","Ter 12h\u003cbr\u003eTaxa: 0.146%\u003cbr\u003eFraudes: 360","Ter 13h\u003cbr\u003eTaxa: 0.163%\u003cbr\u003eFraudes: 391","Ter 14h\u003cbr\u003eTaxa: 0.136%\u003cbr\u003eFraudes: 317","Ter 15h\u003cbr\u003eTaxa: 0.144%\u003cbr\u003eFraudes: 321","Ter 16h\u003cbr\u003eTaxa: 0.107%\u003cbr\u003eFraudes: 242","Ter 17h\u003cbr\u003eTaxa: 0.143%\u003cbr\u003eFraudes: 184","Ter 18h\u003cbr\u003eTaxa: 0.122%\u003cbr\u003eFraudes: 146","Ter 19h\u003cbr\u003eTaxa: 0.109%\u003cbr\u003eFraudes: 132","Ter 20h\u003cbr\u003eTaxa: 0.016%\u003cbr\u003eFraudes: 18","Ter 21h\u003cbr\u003eTaxa: 0.011%\u003cbr\u003eFraudes: 12","Ter 22h\u003cbr\u003eTaxa: 0.008%\u003cbr\u003eFraudes: 9","Ter 23h\u003cbr\u003eTaxa: 0.021%\u003cbr\u003eFraudes: 9"],["Qua 00h\u003cbr\u003eTaxa: 0.036%\u003cbr\u003eFraudes: 12","Qua 01h\u003cbr\u003eTaxa: 0.053%\u003cbr\u003eFraudes: 16","Qua 02h\u003cbr\u003eTaxa: 0.094%\u003cbr\u003eFraudes: 29","Qua 03h\u003cbr\u003eTaxa: 0.088%\u003cbr\u003eFraudes: 23","Qua 04h\u003cbr\u003eTaxa: 0.120%\u003cbr\u003eFraudes: 35","Qua 05h\u003cbr\u003eTaxa: 0.066%\u003cbr\u003eFraudes: 30","Qua 06h\u003cbr\u003eTaxa: 0.015%\u003cbr\u003eFraudes: 29","Qua 07h\u003cbr\u003eTaxa: 0.061%\u003cbr\u003eFraudes: 142","Qua 08h\u003cbr\u003eTaxa: 0.062%\u003cbr\u003eFraudes: 143","Qua 09h\u003cbr\u003eTaxa: 0.102%\u003cbr\u003eFraudes: 232","Qua 10h\u003cbr\u003eTaxa: 0.111%\u003cbr\u003eFraudes: 263","Qua 11h\u003cbr\u003eTaxa: 0.127%\u003cbr\u003eFraudes: 313","Qua 12h\u003cbr\u003eTaxa: 0.116%\u003cbr\u003eFraudes: 288","Qua 13h\u003cbr\u003eTaxa: 0.117%\u003cbr\u003eFraudes: 281","Qua 14h\u003cbr\u003eTaxa: 0.112%\u003cbr\u003eFraudes: 261","Qua 15h\u003cbr\u003eTaxa: 0.118%\u003cbr\u003eFraudes: 263","Qua 16h\u003cbr\u003eTaxa: 0.089%\u003cbr\u003eFraudes: 202","Qua 17h\u003cbr\u003eTaxa: 0.110%\u003cbr\u003eFraudes: 142","Qua 18h\u003cbr\u003eTaxa: 0.087%\u003cbr\u003eFraudes: 104","Qua 19h\u003cbr\u003eTaxa: 0.071%\u003cbr\u003eFraudes: 86","Qua 20h\u003cbr\u003eTaxa: 0.000%\u003cbr\u003eFraudes: 0","Qua 21h\u003cbr\u003eTaxa: 0.001%\u003cbr\u003eFraudes: 1","Qua 22h\u003cbr\u003eTaxa: 0.006%\u003cbr\u003eFraudes: 7","Qua 23h\u003cbr\u003eTaxa: 0.021%\u003cbr\u003eFraudes: 9"],["Qui 00h\u003cbr\u003eTaxa: 0.054%\u003cbr\u003eFraudes: 18","Qui 01h\u003cbr\u003eTaxa: 0.052%\u003cbr\u003eFraudes: 16","Qui 02h\u003cbr\u003eTaxa: 0.059%\u003cbr\u003eFraudes: 18","Qui 03h\u003cbr\u003eTaxa: 0.168%\u003cbr\u003eFraudes: 44","Qui 04h\u003cbr\u003eTaxa: 0.133%\u003cbr\u003eFraudes: 39","Qui 05h\u003cbr\u003eTaxa: 0.145%\u003cbr\u003eFraudes: 67","Qui 06h\u003cbr\u003eTaxa: 0.053%\u003cbr\u003eFraudes: 103","Qui 07h\u003cbr\u003eTaxa: 0.112%\u003cbr\u003eFraudes: 264","Qui 08h\u003cbr\u003eTaxa: 0.123%\u003cbr\u003eFraudes: 285","Qui 09h\u003cbr\u003eTaxa: 0.130%\u003cbr\u003eFraudes: 299","Qui 10h\u003cbr\u003eTaxa: 0.236%\u003cbr\u003eFraudes: 563","Qui 11h\u003cbr\u003eTaxa: 0.232%\u003cbr\u003eFraudes: 580","Qui 12h\u003cbr\u003eTaxa: 0.220%\u003cbr\u003eFraudes: 550","Qui 13h\u003cbr\u003eTaxa: 0.196%\u003cbr\u003eFraudes: 471","Qui 14h\u003cbr\u003eTaxa: 0.206%\u003cbr\u003eFraudes: 482","Qui 15h\u003cbr\u003eTaxa: 0.170%\u003cbr\u003eFraudes: 378","Qui 16h\u003cbr\u003eTaxa: 0.151%\u003cbr\u003eFraudes: 344","Qui 17h\u003cbr\u003eTaxa: 0.164%\u003cbr\u003eFraudes: 210","Qui 18h\u003cbr\u003eTaxa: 0.148%\u003cbr\u003eFraudes: 177","Qui 19h\u003cbr\u003eTaxa: 0.157%\u003cbr\u003eFraudes: 190","Qui 20h\u003cbr\u003eTaxa: 0.049%\u003cbr\u003eFraudes: 55","Qui 21h\u003cbr\u003eTaxa: 0.042%\u003cbr\u003eFraudes: 46","Qui 22h\u003cbr\u003eTaxa: 0.006%\u003cbr\u003eFraudes: 7","Qui 23h\u003cbr\u003eTaxa: 0.033%\u003cbr\u003eFraudes: 14"],["Sex 00h\u003cbr\u003eTaxa: 0.077%\u003cbr\u003eFraudes: 26","Sex 01h\u003cbr\u003eTaxa: 0.128%\u003cbr\u003eFraudes: 39","Sex 02h\u003cbr\u003eTaxa: 0.148%\u003cbr\u003eFraudes: 45","Sex 03h\u003cbr\u003eTaxa: 0.262%\u003cbr\u003eFraudes: 69","Sex 04h\u003cbr\u003eTaxa: 0.239%\u003cbr\u003eFraudes: 69","Sex 05h\u003cbr\u003eTaxa: 0.210%\u003cbr\u003eFraudes: 97","Sex 06h\u003cbr\u003eTaxa: 0.076%\u003cbr\u003eFraudes: 146","Sex 07h\u003cbr\u003eTaxa: 0.137%\u003cbr\u003eFraudes: 321","Sex 08h\u003cbr\u003eTaxa: 0.136%\u003cbr\u003eFraudes: 313","Sex 09h\u003cbr\u003eTaxa: 0.178%\u003cbr\u003eFraudes: 407","Sex 10h\u003cbr\u003eTaxa: 0.176%\u003cbr\u003eFraudes: 418","Sex 11h\u003cbr\u003eTaxa: 0.194%\u003cbr\u003eFraudes: 480","Sex 12h\u003cbr\u003eTaxa: 0.185%\u003cbr\u003eFraudes: 460","Sex 13h\u003cbr\u003eTaxa: 0.204%\u003cbr\u003eFraudes: 491","Sex 14h\u003cbr\u003eTaxa: 0.163%\u003cbr\u003eFraudes: 382","Sex 15h\u003cbr\u003eTaxa: 0.155%\u003cbr\u003eFraudes: 344","Sex 16h\u003cbr\u003eTaxa: 0.127%\u003cbr\u003eFraudes: 288","Sex 17h\u003cbr\u003eTaxa: 0.132%\u003cbr\u003eFraudes: 170","Sex 18h\u003cbr\u003eTaxa: 0.125%\u003cbr\u003eFraudes: 150","Sex 19h\u003cbr\u003eTaxa: 0.116%\u003cbr\u003eFraudes: 140","Sex 20h\u003cbr\u003eTaxa: 0.012%\u003cbr\u003eFraudes: 14","Sex 21h\u003cbr\u003eTaxa: 0.010%\u003cbr\u003eFraudes: 11","Sex 22h\u003cbr\u003eTaxa: 0.018%\u003cbr\u003eFraudes: 19","Sex 23h\u003cbr\u003eTaxa: 0.021%\u003cbr\u003eFraudes: 9"],["S\u00e1b 00h\u003cbr\u003eTaxa: 0.027%\u003cbr\u003eFraudes: 9","S\u00e1b 01h\u003cbr\u003eTaxa: 0.076%\u003cbr\u003eFraudes: 23","S\u00e1b 02h\u003cbr\u003eTaxa: 0.059%\u003cbr\u003eFraudes: 18","S\u00e1b 03h\u003cbr\u003eTaxa: 0.103%\u003cbr\u003eFraudes: 27","S\u00e1b 04h\u003cbr\u003eTaxa: 0.146%\u003cbr\u003eFraudes: 42","S\u00e1b 05h\u003cbr\u003eTaxa: 0.129%\u003cbr\u003eFraudes: 60","S\u00e1b 06h\u003cbr\u003eTaxa: 0.050%\u003cbr\u003eFraudes: 97","S\u00e1b 07h\u003cbr\u003eTaxa: 0.096%\u003cbr\u003eFraudes: 228","S\u00e1b 08h\u003cbr\u003eTaxa: 0.110%\u003cbr\u003eFraudes: 258","S\u00e1b 09h\u003cbr\u003eTaxa: 0.126%\u003cbr\u003eFraudes: 291","S\u00e1b 10h\u003cbr\u003eTaxa: 0.145%\u003cbr\u003eFraudes: 347","S\u00e1b 11h\u003cbr\u003eTaxa: 0.134%\u003cbr\u003eFraudes: 335","S\u00e1b 12h\u003cbr\u003eTaxa: 0.136%\u003cbr\u003eFraudes: 339","S\u00e1b 13h\u003cbr\u003eTaxa: 0.129%\u003cbr\u003eFraudes: 312","S\u00e1b 14h\u003cbr\u003eTaxa: 0.120%\u003cbr\u003eFraudes: 280","S\u00e1b 15h\u003cbr\u003eTaxa: 0.101%\u003cbr\u003eFraudes: 225","S\u00e1b 16h\u003cbr\u003eTaxa: 0.099%\u003cbr\u003eFraudes: 225","S\u00e1b 17h\u003cbr\u003eTaxa: 0.088%\u003cbr\u003eFraudes: 113","S\u00e1b 18h\u003cbr\u003eTaxa: 0.086%\u003cbr\u003eFraudes: 102","S\u00e1b 19h\u003cbr\u003eTaxa: 0.073%\u003cbr\u003eFraudes: 88","S\u00e1b 20h\u003cbr\u003eTaxa: 0.030%\u003cbr\u003eFraudes: 34","S\u00e1b 21h\u003cbr\u003eTaxa: 0.022%\u003cbr\u003eFraudes: 24","S\u00e1b 22h\u003cbr\u003eTaxa: 0.008%\u003cbr\u003eFraudes: 9","S\u00e1b 23h\u003cbr\u003eTaxa: 0.046%\u003cbr\u003eFraudes: 20"],["Dom 00h\u003cbr\u003eTaxa: 0.036%\u003cbr\u003eFraudes: 12","Dom 01h\u003cbr\u003eTaxa: 0.114%\u003cbr\u003eFraudes: 35","Dom 02h\u003cbr\u003eTaxa: 0.105%\u003cbr\u003eFraudes: 32","Dom 03h\u003cbr\u003eTaxa: 0.248%\u003cbr\u003eFraudes: 65","Dom 04h\u003cbr\u003eTaxa: 0.202%\u003cbr\u003eFraudes: 59","Dom 05h\u003cbr\u003eTaxa: 0.215%\u003cbr\u003eFraudes: 99","Dom 06h\u003cbr\u003eTaxa: 0.095%\u003cbr\u003eFraudes: 184","Dom 07h\u003cbr\u003eTaxa: 0.122%\u003cbr\u003eFraudes: 286","Dom 08h\u003cbr\u003eTaxa: 0.130%\u003cbr\u003eFraudes: 300","Dom 09h\u003cbr\u003eTaxa: 0.166%\u003cbr\u003eFraudes: 381","Dom 10h\u003cbr\u003eTaxa: 0.281%\u003cbr\u003eFraudes: 670","Dom 11h\u003cbr\u003eTaxa: 0.254%\u003cbr\u003eFraudes: 632","Dom 12h\u003cbr\u003eTaxa: 0.233%\u003cbr\u003eFraudes: 580","Dom 13h\u003cbr\u003eTaxa: 0.231%\u003cbr\u003eFraudes: 554","Dom 14h\u003cbr\u003eTaxa: 0.171%\u003cbr\u003eFraudes: 398","Dom 15h\u003cbr\u003eTaxa: 0.170%\u003cbr\u003eFraudes: 379","Dom 16h\u003cbr\u003eTaxa: 0.111%\u003cbr\u003eFraudes: 253","Dom 17h\u003cbr\u003eTaxa: 0.123%\u003cbr\u003eFraudes: 158","Dom 18h\u003cbr\u003eTaxa: 0.092%\u003cbr\u003eFraudes: 109","Dom 19h\u003cbr\u003eTaxa: 0.066%\u003cbr\u003eFraudes: 79","Dom 20h\u003cbr\u003eTaxa: 0.053%\u003cbr\u003eFraudes: 60","Dom 21h\u003cbr\u003eTaxa: 0.044%\u003cbr\u003eFraudes: 48","Dom 22h\u003cbr\u003eTaxa: 0.017%\u003cbr\u003eFraudes: 18","Dom 23h\u003cbr\u003eTaxa: 0.056%\u003cbr\u003eFraudes: 24"]],"x":["00h","01h","02h","03h","04h","05h","06h","07h","08h","09h","10h","11h","12h","13h","14h","15h","16h","17h","18h","19h","20h","21h","22h","23h"],"y":["Seg","Ter","Qua","Qui","Sex","S\u00e1b","Dom"],"z":[[0.07775119617224881,0.08876031427726093,0.13348526778447012,0.23108920043136652,0.2910261238744137,0.18637898522124283,0.09767920477635642,0.10501331876237961,0.10646434096400202,0.14903391730595916,0.14869857156697966,0.14733919182024618,0.14373268949701634,0.14011658365001622,0.12354788338452563,0.11012671314463458,0.09458115943304093,0.07659692993315177,0.08329030001166064,0.07080462041313673,0.03077599472411519,0.013705514185207181,0.01741250217656277,0.05344983848853153],[0.05003090143912416,0.09459812108559498,0.15840538578311664,0.20606754436176303,0.14842428635532084,0.14660189926042624,0.05736057171123952,0.04724375630811519,0.056782692635284765,0.10128306626743153,0.21296001696892566,0.17914682338636134,0.14579975214042137,0.16316821766890624,0.13634584532273536,0.14431441660559904,0.10715835525208782,0.1428094657839386,0.12203480499506845,0.10897652876732686,0.015840190082280988,0.010943613033843124,0.008214302012503992,0.021309845148458587],[0.03578457684737878,0.05274609349245071,0.09441026141875834,0.08774607050206013,0.12008096888187464,0.06567425569176882,0.015219741579284357,0.06074684394478026,0.06237595690388432,0.1023248018559602,0.1109948174282965,0.1269565711179885,0.11620353371718158,0.11749014295330916,0.11201812891097777,0.1180287846625409,0.0888990599584551,0.11041217955197537,0.08663634394628547,0.07075161247860998,0.0,0.0009074492509006434,0.006427325314479846,0.020803957375002888],[0.05367206369084891,0.052227843969316144,0.058719906048150326,0.1676701470924472,0.13277047729284402,0.1453866851835778,0.0530012607095994,0.1115114447067967,0.12280142363474979,0.13024463339838305,0.2357749793749241,0.23229454948875175,0.21989796734315278,0.1957158588020195,0.2061899771137681,0.1696223434807582,0.1513231981981982,0.16386279222197947,0.1476956967982577,0.15668552390691232,0.048600740498555235,0.04221461543403049,0.006466691917558916,0.03261578604044357],[0.07698913268780906,0.12811247618421917,0.14753614635585718,0.2620286332738389,0.23910180885716265,0.21027986732857856,0.07580084107782566,0.136927867593738,0.13556591188648845,0.1776400497566724,0.17591630087579382,0.1935327796145472,0.18517922128111816,0.2040884189174585,0.16342875233698836,0.15469851777234134,0.12713211145248438,0.13212195633757937,0.12504585014505318,0.1158240467267297,0.012333063180520808,0.01010676418162774,0.017582010826817193,0.021107436853584745],[0.026713365587248822,0.07578753130354554,0.0587467362924282,0.10303770416730271,0.14558058925476602,0.1293605277909534,0.04982996167716349,0.0960796955790698,0.11019613203034238,0.12598493376049874,0.14475281475394108,0.13424701450669232,0.135632551812435,0.1294777729823047,0.11951817103050275,0.10053933769152744,0.09875914619426143,0.08796238634948313,0.08557693114413001,0.07295457748522255,0.030183051328941994,0.022104739624587838,0.0083571667347621,0.046347793845012975],[0.03565486094604231,0.11446512084246328,0.10476003404701106,0.2479969477298741,0.20244998799025496,0.21519400065210303,0.09511993382961124,0.12155212716222534,0.12962602890660443,0.16639589120067083,0.2811416870179679,0.25438020986367316,0.23296260146927103,0.2311048815691771,0.17119678597390756,0.17044125847709163,0.11110671954116877,0.1229380641145347,0.09151127939485018,0.06558955880643608,0.05313543336373861,0.0438965504627428,0.016610682514488207,0.055525993105522524]],"type":"heatmap"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"margin":{"l":55,"r":35,"t":45,"b":48},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"height":360,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)","title":{"text":"Heatmap de Taxa de Fraude (%) \u2014 Hora do Dia \u00d7 Dia da Semana"}},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div></div>
+      <div class="card"><div style="height:420px; width:100%;">                            <div id="chart_geo" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_geo")) {                    Plotly.newPlot(                        "chart_geo",                        [{"marker":{"color":["#3b82f6","#ef4444","#3b82f6","#ef4444"]},"showlegend":false,"text":["0.02%\u003cbr\u003e(3,690)","0.67%\u003cbr\u003e(18,349)","0.06%\u003cbr\u003e(1,215)","4.13%\u003cbr\u003e(6,503)"],"textposition":"outside","x":["Mesmo Estado do Cliente","ONLINE","Outro Estado (EUA)","Internacional"],"y":[0.01892346703762816,0.6743920309347804,0.060472822816620024,4.13377067521009],"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#f97316"},"orientation":"h","showlegend":false,"text":["5 (0.1%)","32 (80.0%)","49 (1.2%)","59 (100.0%)","143 (61.4%)","257 (54.4%)","272 (0.6%)","375 (84.1%)","629 (96.2%)","4,682 (53.6%)"],"textposition":"outside","x":[5,32,49,59,143,257,272,375,629,4682],"y":["India","Fiji","Japan","Tuvalu","Nigeria","Turkey","Mexico","Haiti","Algeria","Italy"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.468]},"yaxis":{"anchor":"x","domain":[0.0,1.0],"ticksuffix":"%"},"xaxis2":{"anchor":"y2","domain":[0.5680000000000001,1.0]},"yaxis2":{"anchor":"x2","domain":[0.0,1.0]},"annotations":[{"font":{"size":16},"showarrow":false,"text":"Segmento Geogr\u00e1fico: Taxa de Fraude (%)","x":0.234,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Top 10 Destinos Internacionais por Qtd. de Fraudes","x":0.784,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":120,"r":50,"t":55,"b":55},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"height":420,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div></div>
+      <div class="card"><div style="height:540px; width:100%;">                            <div id="chart_mcc" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_mcc")) {                    Plotly.newPlot(                        "chart_mcc",                        [{"marker":{"color":"#2563eb"},"orientation":"h","showlegend":false,"text":["466 (0.05%)","470 (9.38%)","475 (0.15%)","558 (0.06%)","567 (6.00%)","717 (0.45%)","843 (6.69%)","849 (0.62%)","879 (0.76%)","943 (0.03%)","1,057 (0.08%)","1,607 (0.14%)","2,152 (0.47%)","2,201 (0.20%)","4,824 (0.54%)"],"textposition":"outside","x":[466,470,475,558,567,717,843,849,879,943,1057,1607,2152,2201,4824],"y":["5814 \u00b7 Fast Food","5045 \u00b7 Computadores e Perif\u00e9ricos","5211 \u00b7 Madeireiras e Materiais de Constru\u00e7\u00e3o","4121 \u00b7 T\u00e1xis e Limusines","MCC 5094","5719 \u00b7 Artigos para o Lar","5732 \u00b7 Lojas de Eletr\u00f4nicos","5651 \u00b7 Vestu\u00e1rio Familiar","MCC 5815","5411 \u00b7 Supermercados e Mercearias","5912 \u00b7 Farm\u00e1cias e Drogarias","4829 \u00b7 Transfer\u00eancia de Dinheiro (Wire)","5310 \u00b7 Lojas de Desconto","5300 \u00b7 Clubes de Compras \u002f Atacarejo","5311 \u00b7 Lojas de Departamento"],"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#dc2626"},"orientation":"h","showlegend":false,"text":["1.01% (296)","1.02% (294)","1.02% (60)","1.04% (132)","1.07% (62)","1.18% (226)","1.23% (203)","1.28% (74)","1.43% (290)","1.52% (175)","5.85% (418)","5.96% (298)","6.00% (567)","6.69% (843)","9.38% (470)"],"textposition":"outside","x":[1.0145324924595558,1.0168084664868229,1.0228435049437437,1.0433133101485932,1.0682288077188147,1.1794175973280452,1.228813559322034,1.2763021731631596,1.4341526136195044,1.5226659705907943,5.846971604420198,5.956426144313412,6.0038119440914866,6.694195187802747,9.375623379214044],"y":["3504 \u00b7 Hot\u00e9is \u002f Resorts (Hilton)","MCC 3722","MCC 3058","5977 \u00b7 Cosm\u00e9ticos","MCC 3001","MCC 3389","MCC 5193","3000 \u00b7 Companhias A\u00e9reas (United)","7996 \u00b7 Parques de Divers\u00e3o","MCC 5932","5712 \u00b7 M\u00f3veis e Decora\u00e7\u00e3o","MCC 5816","MCC 5094","5732 \u00b7 Lojas de Eletr\u00f4nicos","5045 \u00b7 Computadores e Perif\u00e9ricos"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.39]},"yaxis":{"anchor":"x","domain":[0.0,1.0]},"xaxis2":{"anchor":"y2","domain":[0.61,1.0],"ticksuffix":"%"},"yaxis2":{"anchor":"x2","domain":[0.0,1.0]},"annotations":[{"font":{"size":16},"showarrow":false,"text":"Top 15 MCCs por Volume de Fraudes","x":0.195,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Top 15 MCCs por Taxa de Fraude (\u2265 5 mil tx)","x":0.8049999999999999,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":230,"r":55,"t":55,"b":45},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"height":540,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div></div>
+      <div class="card"><div style="height:400px; width:100%;">                            <div id="chart_errors" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_errors")) {                    Plotly.newPlot(                        "chart_errors",                        [{"marker":{"color":["#64748b","#dc2626"]},"showlegend":false,"text":["0.119%\u003cbr\u003e(23,998,469 tx)","0.331%\u003cbr\u003e(388,431 tx)"],"textposition":"outside","x":["Sem Erro","Com Erro"],"y":[0.11863673470170118,0.33107553207648205],"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#f59e0b"},"orientation":"h","showlegend":false,"text":["0.00% (0\u002f2,099)","0.14% (67\u002f48,828)","0.17% (410\u002f244,125)","0.52% (310\u002f59,627)","0.79% (107\u002f13,585)","1.14% (125\u002f10,930)","2.62% (287\u002f10,957)"],"textposition":"outside","x":[0.0,0.13721635127385926,0.1679467485919099,0.5198987036074262,0.7876334192123666,1.1436413540713632,2.6193301086063703],"y":["Bad Zipcode","Technical Glitch","Insufficient Balance","Bad PIN","Bad Card Number","Bad Expiration","Bad CVV"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.287]},"yaxis":{"anchor":"x","domain":[0.0,1.0],"ticksuffix":"%"},"xaxis2":{"anchor":"y2","domain":[0.46699999999999997,1.0],"ticksuffix":"%"},"yaxis2":{"anchor":"x2","domain":[0.0,1.0]},"annotations":[{"font":{"size":16},"showarrow":false,"text":"Sem Erro vs Com Erro \u2014 Taxa de Fraude (%)","x":0.1435,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Taxa de Fraude por Tipo de Erro Individual (%)","x":0.7335,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":60,"r":80,"t":55,"b":45},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"height":400,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div></div>
+    </section>
+
+    <section id="perfil">
+      <div class="section-header">
+        <h2>4. Perfil de Clientes e Cartões</h2>
+        <p>Como características do plástico (bandeira, tipo, chip, limite) e do portador (FICO, renda) interagem com a fraude.</p>
+      </div>
+      <div class="card"><div style="height:400px; width:100%;">                            <div id="chart_cards" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_cards")) {                    Plotly.newPlot(                        "chart_cards",                        [{"marker":{"color":"#4f46e5"},"orientation":"h","showlegend":false,"text":["0.108% (10,566)","0.117% (6,219)","0.122% (3,820)","0.129% (2,070)","0.141% (3,153)","0.144% (787)","0.146% (1,046)","0.190% (2,096)"],"textposition":"outside","x":[0.10827687892050226,0.11731412342072063,0.12218291614157865,0.12916808886764514,0.14149882847227488,0.14354450974169283,0.1460214732533612,0.1895928367195012],"y":["Mastercard \u00b7 Debit","Visa \u00b7 Debit","Visa \u00b7 Credit","Amex \u00b7 Credit","Mastercard \u00b7 Credit","Visa \u00b7 Debit (Prepaid)","Discover \u00b7 Credit","Mastercard \u00b7 Debit (Prepaid)"],"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":["#0ea5e9","#f97316"]},"showlegend":false,"text":["0.123%\u003cbr\u003e(21,910,227 tx)","0.113%\u003cbr\u003e(2,476,673 tx)"],"textposition":"outside","x":["YES","NO"],"y":[0.12302930499076983,0.11309526933914973],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.559],"ticksuffix":"%"},"yaxis":{"anchor":"x","domain":[0.0,1.0]},"xaxis2":{"anchor":"y2","domain":[0.6990000000000001,1.0]},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"ticksuffix":"%"},"annotations":[{"font":{"size":16},"showarrow":false,"text":"Taxa de Fraude por Bandeira \u00d7 Tipo de Cart\u00e3o","x":0.2795,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Cart\u00e3o Possui Chip (Has Chip)","x":0.8495,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":165,"r":50,"t":55,"b":45},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"height":400,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div></div>
+      <div class="card"><div style="height:400px; width:100%;">                            <div id="chart_customer_risk" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart_customer_risk")) {                    Plotly.newPlot(                        "chart_customer_risk",                        [{"marker":{"color":"#dc2626"},"showlegend":false,"text":["0.08%","0.14%","0.25%","0.32%","0.27%","0.18%","0.26%"],"textposition":"outside","x":["\u003c 0,5%","0,5% - 1%","1% - 2,5%","2,5% - 5%","5% - 10%","10% - 25%","\u003e 25%"],"y":[0.08067588611370768,0.14000002281524104,0.25335533219818146,0.3165649466740645,0.27167935551143424,0.18123648138265647,0.25776352915336137],"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#0284c7"},"showlegend":false,"text":["0.078%","0.115%","0.121%","0.136%","0.119%"],"textposition":"outside","x":["\u003c 580 (Baixo)","580 - 669 (Regular)","670 - 739 (Bom)","740 - 799 (Muito Bom)","800+ (Excelente)"],"y":[0.07833646466898067,0.11487375169788282,0.12146651052426129,0.13553370833092906,0.1190205383397631],"type":"bar","xaxis":"x2","yaxis":"y2"},{"marker":{"color":"#059669"},"showlegend":false,"text":["0.146%","0.124%","0.106%","0.110%","0.097%"],"textposition":"outside","x":["\u003c US$ 30k","US$ 30k - 50k","US$ 50k - 75k","US$ 75k - 100k","\u003e US$ 100k"],"y":[0.14589258529331933,0.12437199788996363,0.10575274915838144,0.11042233165026512,0.09729035497701727],"type":"bar","xaxis":"x3","yaxis":"y3"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,0.27999999999999997]},"yaxis":{"anchor":"x","domain":[0.0,1.0],"ticksuffix":"%"},"xaxis2":{"anchor":"y2","domain":[0.36,0.6399999999999999]},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"ticksuffix":"%"},"xaxis3":{"anchor":"y3","domain":[0.72,1.0]},"yaxis3":{"anchor":"x3","domain":[0.0,1.0],"ticksuffix":"%"},"annotations":[{"font":{"size":16},"showarrow":false,"text":"Raz\u00e3o Valor \u002f Limite do Cart\u00e3o","x":0.13999999999999999,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Faixa de FICO Score","x":0.49999999999999994,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Renda Anual do Cliente","x":0.86,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":50,"r":30,"t":55,"b":70},"font":{"family":"Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif","size":12,"color":"#1e293b"},"hoverlabel":{"font":{"color":"#f8fafc","size":12},"bgcolor":"#0f172a"},"height":400,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(248,250,252,0.7)"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div></div>
+    </section>
+
+    <section id="estrategia">
+      <div class="section-header">
+        <h2>5. Diagnóstico Estratégico: Regras Duras vs Modelos de ML</h2>
+        <p>Hipóteses iniciais fundamentadas nos dados, cuidados contra data leakage e proposta concreta de recorte.</p>
+      </div>
+
+      <h3 style="margin: 12px 0 10px; font-size: 16px;">Hipóteses de Regras Duras (Baseline Heurístico)</h3>
+      <div class="grid-2" style="margin-bottom: 20px;">
+        
+        <div class="rule-item">
+          <h4>Regra 1 · Transação Internacional / Estado Divergente</h4>
+          <p><strong>Sinal observado:</strong> Transações internacionais apresentam taxa de fraude de 4,13% (6.503 fraudes), vs 0,019% no mesmo estado do cliente.</p>
+          <p><strong>Proposta de regra:</strong> Bloquear ou exigir 2FA/step-up quando país != EUA (ou estado != residência do titular) combinado com ticket elevado ou ausência de histórico no destino.</p>
+        </div>
+        
+        <div class="rule-item">
+          <h4>Regra 2 · Canal Online + MCC de Alto Risco</h4>
+          <p><strong>Sinal observado:</strong> Canal Online concentra 61,7% das fraudes (taxa de 0,68% vs média geral de 0,122%). MCC líder em risco: 5045 · Computadores e Periféricos (9,38%).</p>
+          <p><strong>Proposta de regra:</strong> Aplicar regras mais rígidas de valor e velocidade especificamente para `Online Transaction` em MCCs críticos (eletrônicos, joalherias, transferências, passagens).</p>
+        </div>
+        
+        <div class="rule-item">
+          <h4>Regra 3 · Velocidade por Cartão (Burst / Card Testing)</h4>
+          <p><strong>Sinal observado:</strong> Compras repetidas no mesmo cartão em ≤ 15 minutos atingem taxa de 0,19% (5.389 fraudes).</p>
+          <p><strong>Proposta de regra:</strong> Contar transações em janelas móveis (5 min, 15 min, 1 h, 24 h) por cartão; acionar bloqueio se contagem ou soma acumulada exceder limiar por canal.</p>
+        </div>
+        
+        <div class="rule-item">
+          <h4>Regra 4 · Pressão no Limite e Desvio do Perfil</h4>
+          <p><strong>Sinal observado:</strong> Faixa de maior razão Valor/Limite (> 25% (0,26%)) eleva drasticamente a propensão à fraude frente a compras corriqueiras.</p>
+          <p><strong>Proposta de regra:</strong> Comparar o valor atual contra o limite (`amount / credit_limit`) e contra a média/desvio móvel histórica do próprio usuário (`z-score` de valor).</p>
+        </div>
+        
+        <div class="rule-item">
+          <h4>Regra 5 · Sequência de Erros (`Errors?`)</h4>
+          <p><strong>Sinal observado:</strong> Transações com algum erro registrado têm taxa de fraude de 0,33%.</p>
+          <p><strong>Proposta de regra:</strong> Usar tentativas falhas anteriores (ex.: `Bad PIN`, `Bad CVV`, `Insufficient Balance`) em janela curta como gatilho de risco para a tentativa seguinte.</p>
+        </div>
+        
+      </div>
+
+      <h3 style="margin: 12px 0 10px; font-size: 16px;">Alertas Críticos de Modelagem & Data Leakage</h3>
+      <div class="grid-2" style="margin-bottom: 20px;">
+        
+        <div class="leak-item">
+          <h4>Split estritamente temporal (Out-of-Time)</h4>
+          <p>Nunca usar split aleatório. Na base IBM os mesmos 2.000 clientes geram sequências ao longo de décadas; um K-Fold aleatório vaza o futuro do usuário para o treino.</p>
+        </div>
+        
+        <div class="leak-item">
+          <h4>Atenção à coluna `Errors?`</h4>
+          <p>Erros como saldo insuficiente ou CVV inválido acontecem no momento da autorização. Na produção, uma regra/modelo pré-autorização não conhece o erro que a própria transação vai gerar — mas pode usar a contagem de erros das transações anteriores do cartão.</p>
+        </div>
+        
+        <div class="leak-item">
+          <h4>Snapshots estáticos em `users` e `cards`</h4>
+          <p>`FICO Score`, `Current Age`, `Total Debt` e `Card on Dark Web` são atributos estáticos da tabela dimensional (sem histórico temporal). Ao cruzar com transações antigas (ex.: 2002), representam foto posterior. Use janela recente e avalie se `card_on_dark_web` é constante/informativa.</p>
+        </div>
+        
+        <div class="leak-item">
+          <h4>Estornos (`amount < 0`)</h4>
+          <p>Existem 1.244.683 registros com valor negativo (1.125 marcados como fraude). É obrigatório definir na política de negócio se estornos entram na pontuação de risco ou são filtrados antes do scoring.</p>
+        </div>
+        
+      </div>
+
+      <div class="window-box">
+        <h3>Recomendação Concreta de Janela Temporal (2015 a 2019 (últimos 5 anos completos com fraudes))</h3>
+        <p style="margin:0 0 10px; font-size:14px; color:#1e293b;">Esse recorte recente soma 8.579.208 transações e 11.693 fraudes (taxa média de 0,136%), mantendo volume estatístico robusto, menor distorção de hardware antigo e alinhamento com a foto cadastral. Nota importante: o ano 2020 é parcial (apenas jan–fev, 336.500 tx) e possui 0 fraudes rotuladas — por isso deve ser excluído do split de avaliação.</p>
+        <div class="window-grid">
+          <div class="window-step"><strong>Treino:</strong><br/>2015–2017 (Treino de modelos e calibração das regras)</div>
+          <div class="window-step"><strong>Validação / Calibração:</strong><br/>2018 (Validação temporal e ajuste de thresholds / FP)</div>
+          <div class="window-step"><strong>Teste Cego (Out-of-Time):</strong><br/>2019 (Teste cego Out-of-Time: Regras Duras vs ML vs Híbrido)</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Gerado com DuckDB + Plotly · Projeto Prevenção a Fraudes (Base Sintética IBM Credit Card Transactions)
+  </footer>
+
+  <script>
+    function showTab(panelId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(panelId).classList.add('active');
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
